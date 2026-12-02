@@ -32,8 +32,6 @@ import com.nimbusds.jose.JOSEException;
 public class AuthTokenService  extends AuthJwtService{
     private static final  Logger _logger = LoggerFactory.getLogger(AuthTokenService.class);
     
-    AuthJwkConfig authJwkConfig;
-    
     CongressService congressService;
     
     MomentaryService momentaryService;

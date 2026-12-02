@@ -22,6 +22,7 @@ import java.util.Date;
 
 import org.apache.commons.lang3.StringUtils;
 import org.dromara.maxkey.authn.SignPrincipal;
+import org.dromara.maxkey.configuration.AuthJwkConfig;
 import org.dromara.maxkey.constants.ConstsJwt;
 import org.dromara.maxkey.crypto.jwt.Hmac512Service;
 import org.dromara.maxkey.entity.idm.UserInfo;
@@ -39,7 +40,9 @@ import com.nimbusds.jwt.SignedJWT;
 public class AuthJwtService {
     private static final  Logger _logger = LoggerFactory.getLogger(AuthJwtService.class);
     
-    Hmac512Service hmac512Service;
+    protected AuthJwkConfig authJwkConfig;
+    
+    protected Hmac512Service hmac512Service;
     
     /**
      * JWT with Authentication
@@ -101,6 +104,8 @@ public class AuthJwtService {
          JWTClaimsSet jwtClaims =new  JWTClaimsSet.Builder()
                 .jwtID(WebContext.genId())
                 .expirationTime(expirationTime)
+                .issuer(authJwkConfig.getIssuer())
+                .claim(ConstsJwt.KID, Hmac512Service.MXK_AUTH_JWK)
                 .build();
         
         return signedJWT(jwtClaims);
@@ -124,12 +129,15 @@ public class AuthJwtService {
         if(StringUtils.isNotBlank(authToken) && authToken.length() > 20) {
             try {
                 JWTClaimsSet claims = resolve(authToken);
+                //Issuer
+                boolean isIssuer = claims.getIssuer().equals(authJwkConfig.getIssuer());
                 boolean isExpiration = claims.getExpirationTime().after(DateTime.now().toDate());
                 boolean isVerify = hmac512Service.verify(authToken);
-                boolean isValidate = isVerify && isExpiration;
-                _logger.trace("JWT Validate {} " , isValidate);
-                _logger.debug("HMAC Verify {} , now {} , ExpirationTime {} , is not Expiration : {}" , 
-                        isVerify,DateTime.now().toDate(),claims.getExpirationTime(),isExpiration);
+                boolean isValidate = isIssuer && isVerify && isExpiration;
+                if(!isValidate) {
+                	_logger.debug("JWT Validate {} , HMAC Verify {} , JWT Issuer {}, Issuer {} ,  now {} , Expiration at {} , Expiration Time is Validate : {}" , 
+                        isValidate,isVerify,claims.getIssuer(),authJwkConfig.getIssuer(),DateTime.now().toDate(),claims.getExpirationTime(),isExpiration);
+                }
                 return isValidate;
             } catch (ParseException e) {
                 _logger.error("authToken {}",authToken);
@@ -142,6 +150,10 @@ public class AuthJwtService {
     public  JWTClaimsSet resolve(String authToken) throws ParseException {
         SignedJWT signedJWT = SignedJWT.parse(authToken);
         _logger.trace("jwt Claims : {}" , signedJWT.getJWTClaimsSet());
+        //验证签名算法
+        if(!signedJWT.getHeader().getAlgorithm().equals(JWSAlgorithm.HS512)) {
+            throw new ParseException("JWS Algorithm Exception",1);
+        }
         return signedJWT.getJWTClaimsSet();
     }
     

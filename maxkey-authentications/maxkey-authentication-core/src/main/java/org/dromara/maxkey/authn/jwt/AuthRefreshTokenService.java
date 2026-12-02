@@ -28,8 +28,6 @@ import com.nimbusds.jose.JOSEException;
 public class AuthRefreshTokenService extends AuthJwtService{
     private static final  Logger _logger = LoggerFactory.getLogger(AuthRefreshTokenService.class);
     
-    AuthJwkConfig authJwkConfig;
-    
     public AuthRefreshTokenService(AuthJwkConfig authJwkConfig) throws JOSEException {
         this.authJwkConfig = authJwkConfig;
         
