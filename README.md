@@ -154,9 +154,13 @@ App Management UI
  
  <a href="https://gitee.com/zero-trust/ZeroTrust" target="_blank">国内最权威的零信任产业组织</a>
  
-# Gitee最有价值开源项目GVP
+# Gitee GVP最有价值开源项目
 
-<a href="http://maxkey.top/zh/about/welcome.html" target="_blank">Gitee-最有价值开源项目GVP</a>
+<img src="images/gitee_mvp.png?raw=true"/>
+
+# GitCode G-star项目
+
+<img src="images/gitcode_gstar.jpg?raw=true"/>
 
 # Dromara社区
 <a href="https://dromara.org/zh/" target="_blank">**Dromara**</a>致力于微服务云原生解决方案的组织。
