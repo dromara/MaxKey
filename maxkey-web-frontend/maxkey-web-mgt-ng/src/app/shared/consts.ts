@@ -25,7 +25,7 @@ export const CONSTS = {
   RELOGIN_NOTIFIED: 'relogin_notified',
   REMEMBER: 'remember',
   TOKEN: '_token',
-  VERSION: 'v4.2.0 GA',
+  VERSION: 'v4.2.1 GA',
   PRODUCT_NAME: 'MaxKey Community Edition',
   MANUFACTURER: 'MaxKey',
   HOME_PAGE: 'https://www.maxkey.top',
