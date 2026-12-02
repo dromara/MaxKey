@@ -93,15 +93,17 @@ public class AuthJwkConfig {
         this.refreshSecret = refreshSecret;
     }
     
-    public void checkProductionEnvironmentSecret(ApplicationConfig applicationConfig) {
+    public boolean checkProductionEnvironmentSecret() {
+    	boolean isRisk = false;
         if (StringUtils.isBlank(secret) || secret.equals(DEFAULT_JWT_KEY)) {
-        	applicationConfig.setDefaultSecretWarning(true);
+        	isRisk = true;
         	_logger.warn("Production Environment [maxkey.auth.jwt.secret] is default value, it will be a security risk.");
         }
         if (StringUtils.isBlank(refreshSecret) || refreshSecret.equals(DEFAULT_JWT_REFRESH_KEY)) {
-        	applicationConfig.setDefaultSecretWarning(true);
+        	isRisk = true;
         	_logger.warn("Production Environment [maxkey.auth.jwt.refresh.secret]  is default value, it will be a security risk.");
         }
+        return isRisk ;
     }
 
     @Override

@@ -64,11 +64,14 @@ public class ApplicationAutoConfiguration {
     		ApplicationConfig applicationConfig,
     		AuthJwkConfig authJwkConfig,
     		@Value("${maxkey.crypto.reciprocal:}") String reciprocalKey) {
-    	authJwkConfig.checkProductionEnvironmentSecret(applicationConfig);
+    	
+    	if(authJwkConfig.checkProductionEnvironmentSecret()) {
+    		applicationConfig.setDefaultSecretWarning(true);
+    	}
     	
     	if(StringUtils.length(reciprocalKey) < 22) {
+    		applicationConfig.setDefaultSecretWarning(true);
 			_logger.warn("Production Environment [maxkey.crypto.reciprocal] The reciprocal key is default or length is less than 22, it will be a security risk.");
-			applicationConfig.setDefaultSecretWarning(true);
     	}else {
 			PasswordReciprocal.setReciprocalKey(reciprocalKey);
 		}
