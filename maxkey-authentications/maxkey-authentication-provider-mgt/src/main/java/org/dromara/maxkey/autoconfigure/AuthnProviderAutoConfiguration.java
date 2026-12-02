@@ -24,7 +24,6 @@ import org.dromara.maxkey.authn.provider.impl.*;
 import org.dromara.maxkey.authn.realm.AbstractAuthenticationRealm;
 import org.dromara.maxkey.authn.session.SessionManager;
 import org.dromara.maxkey.configuration.ApplicationConfig;
-import org.dromara.maxkey.password.sms.SmsOtpAuthnService;
 import org.dromara.maxkey.persistence.service.CnfPasswordPolicyService;
 import org.dromara.maxkey.persistence.service.PasswordPolicyValidatorService;
 import org.dromara.maxkey.persistence.service.impl.PasswordPolicyValidatorServiceImpl;
@@ -42,12 +41,10 @@ public class AuthnProviderAutoConfiguration {
     @Bean
      AbstractAuthenticationProvider authenticationProvider(
             NormalAuthenticationProvider normalAuthenticationProvider,
-            MobileAuthenticationProvider mobileAuthenticationProvider,
             TrustedAuthenticationProvider trustedAuthenticationProvider
             ) {
         AuthenticationProviderFactory authenticationProvider = new AuthenticationProviderFactory();
         authenticationProvider.addAuthenticationProvider(normalAuthenticationProvider);
-        authenticationProvider.addAuthenticationProvider(mobileAuthenticationProvider);
         authenticationProvider.addAuthenticationProvider(trustedAuthenticationProvider);
         return authenticationProvider;
     }
@@ -68,22 +65,6 @@ public class AuthnProviderAutoConfiguration {
             );
     }
 
-    @Bean
-    MobileAuthenticationProvider mobileAuthenticationProvider(
-            AbstractAuthenticationRealm authenticationRealm,
-            ApplicationConfig applicationConfig,
-            SmsOtpAuthnService smsAuthnService,
-            SessionManager sessionManager
-            ) {
-        _logger.debug("init Mobile authentication Provider .");
-        return new MobileAuthenticationProvider(
-                authenticationRealm,
-                applicationConfig,
-                smsAuthnService,
-                sessionManager
-            );
-    }
-    
     @Bean
     TrustedAuthenticationProvider trustedAuthenticationProvider(
             AbstractAuthenticationRealm authenticationRealm,
