@@ -17,7 +17,10 @@
     *(MAXKEY-261216) dromara-anduin 依赖
     *(MAXKEY-261217) 登录会话二次认证漏洞修复
     *(MAXKEY-261218) 移除非必要代码和代码优化
-    *(MAXKEY-261219) 依赖项引用、更新和升级
+    *(MAXKEY-261219) 收敛mgt登录功能，删除MobileAuthenticationProvider
+    *(MAXKEY-261220) jwt 验证增加Issuer和签名算法校验
+    *(MAXKEY-261221) 默认密钥警告提醒
+    *(MAXKEY-261222) 依赖项引用、更新和升级
             springVersion                   7.1.0
             springBootVersion               4.2.0
             springDataVersion               4.2.0

@@ -27,6 +27,7 @@ export const CONSTS = {
   ONLINE_TICKET: 'online_ticket',
   REDIRECT_URI: 'redirect_uri',
   REMEMBER: 'remember_me',
+  IS_DEFAULT_SECRET_WARNING: 'is_default_secret_warning',
   TOKEN: '_token',
   VERSION: 'v4.2.1 GA',
   PRODUCT_NAME: 'MaxKey Community Edition',

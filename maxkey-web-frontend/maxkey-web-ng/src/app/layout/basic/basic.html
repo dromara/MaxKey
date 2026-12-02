@@ -48,6 +48,11 @@
         <header-icon />
       </layout-default-header-item>-->
   <layout-default-header-item direction="right">
+    @if (isDefaultSecretWarning) {
+      <button nz-button nzType="dashed" (click)="defaultSecretWarning()" nzDanger>{{ 'mxk.safety.warning' | i18n }}</button>
+    }
+  </layout-default-header-item>
+  <layout-default-header-item direction="right">
     <header-user />
   </layout-default-header-item>
   <layout-default-header-item direction="right" hidden="mobile">

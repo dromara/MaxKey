@@ -67,6 +67,11 @@
 			},
 			"website":"Official Website"
 		},
+    "safety": {
+      "warning": "Safety Warning",
+      "defaultSecretWarning": "Default Secret Warning",
+      "defaultSecretWarningContent": "For security purposes, please modify the following default settings."
+    },
 		"home": {
 			"onlineUsers": "Online Users",
 			"newUsers": "Month News",

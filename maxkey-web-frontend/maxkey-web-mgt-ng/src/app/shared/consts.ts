@@ -24,6 +24,7 @@ export const CONSTS = {
   REDIRECT_URI: 'redirect_uri',
   RELOGIN_NOTIFIED: 'relogin_notified',
   REMEMBER: 'remember',
+  IS_DEFAULT_SECRET_WARNING: 'is_default_secret_warning',
   TOKEN: '_token',
   VERSION: 'v4.2.1 GA',
   PRODUCT_NAME: 'MaxKey Community Edition',

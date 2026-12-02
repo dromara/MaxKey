@@ -46,6 +46,11 @@
       <layout-default-header-item direction="right" hidden="mobile">
         <header-icon />
       </layout-default-header-item>-->
+  <layout-default-header-item direction="right">
+    @if (isDefaultSecretWarning) {
+      <button nz-button nzType="dashed" (click)="defaultSecretWarning()" nzDanger>{{ 'mxk.safety.warning' | i18n }}</button>
+    }
+  </layout-default-header-item>
   <layout-default-header-item direction="right" hidden="mobile">
     <div layout-default-header-item-trigger>
       <a href="https://www.maxkey.top/zh/about/download.html" target="_blank" style="color: black">

@@ -27,6 +27,7 @@ import { finalize } from 'rxjs/operators';
 
 import { AuthnService } from '../../../service/authn.service';
 import { ImageCaptchaService } from '../../../service/image-captcha.service';
+import { CONSTS } from '../../../shared/consts';
 import { SHARED_IMPORTS } from '../../../shared/shared-imports';
 
 @Component({
@@ -94,6 +95,7 @@ export class UserLoginComponent implements OnInit, OnDestroy {
           //console.log(res.data);
           this.state = res.data.state;
           this.captchaType = res.data.captcha;
+          localStorage.setItem(CONSTS.IS_DEFAULT_SECRET_WARNING, res.data.isDefaultSecretWarning);
           //init image captcha
           this.getImageCaptcha();
         }

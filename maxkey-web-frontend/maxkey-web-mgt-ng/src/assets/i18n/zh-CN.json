@@ -66,6 +66,11 @@
 			},
 			"website":"官方网站"
 		},
+    "safety": {
+      "warning": "安全提示",
+      "defaultSecretWarning": "默认密钥警告",
+      "defaultSecretWarningContent": "出于安全考虑，请修改以下默认设置。"
+    },
 		"home": {
 			"onlineUsers": "在线用户",
 			"totalGroups": "用户组",

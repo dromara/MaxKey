@@ -63,6 +63,11 @@
 			},
 			"mgt": "后台"
 		},
+    "safety": {
+      "warning": "安全提示",
+      "defaultSecretWarning": "默认密钥警告",
+      "defaultSecretWarningContent": "出于安全考虑，请修改以下默认设置。"
+    },
 		"home": {
 			"onlineUsers": "当前在线用户",
 			"dayCount": "当日访问量",

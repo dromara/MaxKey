@@ -133,6 +133,7 @@ export class UserLoginComponent implements OnInit, OnDestroy {
             this.passkeyEnabled = res.data.passkeyEnabled;
             this.passkeyAllowedOrigins = res.data.passkeyAllowedOrigins;
             let passkeyAllowedOriginsMatch = false;
+            localStorage.setItem(CONSTS.IS_DEFAULT_SECRET_WARNING, res.data.isDefaultSecretWarning);
             for (let allowedOrigin of this.passkeyAllowedOrigins) {
               console.log(`passkey allowedOrigin ${allowedOrigin}`);
               console.log(`location ${window.location.href}`);

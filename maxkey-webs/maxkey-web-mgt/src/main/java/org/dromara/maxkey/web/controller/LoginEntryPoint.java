@@ -73,6 +73,7 @@ public class LoginEntryPoint {
             model.put("captcha", "NONE");
         }
         model.put("state", authTokenService.genRandomJwt());
+        model.put("isDefaultSecretWarning", applicationConfig.isDefaultSecretWarning());
         return new Message<HashMap<String , Object>>(model);
     }
      

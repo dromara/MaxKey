@@ -72,7 +72,9 @@ public class ApplicationConfig {
     private boolean noticesVisible;
     
     static String  databaseProduct = ConstsDatabase.MYSQL;
-        
+    
+    boolean defaultSecretWarning = false;
+    
     @Autowired
     EmailConfig emailConfig;
     
@@ -82,9 +84,6 @@ public class ApplicationConfig {
     @Autowired
     LoginConfig loginConfig;
 
-   
-    
-    
     public int getPort() {
         return port;
     }
@@ -238,7 +237,15 @@ public class ApplicationConfig {
         ApplicationConfig.databaseProduct = databaseProduct;
     }
 
-    @Override
+    public boolean isDefaultSecretWarning() {
+		return defaultSecretWarning;
+	}
+
+	public void setDefaultSecretWarning(boolean defaultSecretWarning) {
+		this.defaultSecretWarning = defaultSecretWarning;
+	}
+
+	@Override
     public String toString() {
         StringBuilder builder = new StringBuilder();
         builder.append("ApplicationConfig [emailConfig=");

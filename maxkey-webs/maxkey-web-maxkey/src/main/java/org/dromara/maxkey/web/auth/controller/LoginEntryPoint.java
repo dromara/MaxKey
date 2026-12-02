@@ -128,6 +128,7 @@ public class LoginEntryPoint {
         }
         //for normal login
         HashMap<String , Object> model = new HashMap<>();
+        model.put("isDefaultSecretWarning", applicationConfig.isDefaultSecretWarning());
         model.put("isRemeberMe", applicationConfig.getLoginConfig().isRemeberMe());
         model.put("isKerberos", applicationConfig.getLoginConfig().isKerberos());
         if(applicationConfig.getLoginConfig().isMfa()) {

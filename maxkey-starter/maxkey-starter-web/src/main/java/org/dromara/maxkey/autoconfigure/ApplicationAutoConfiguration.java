@@ -22,6 +22,7 @@ import java.util.Map;
 import javax.sql.DataSource;
 
 import org.apache.commons.lang3.StringUtils;
+import org.dromara.maxkey.configuration.ApplicationConfig;
 import org.dromara.maxkey.configuration.AuthJwkConfig;
 import org.dromara.maxkey.constants.ConstsPersistence;
 import org.dromara.maxkey.crypto.keystore.KeyStoreLoader;
@@ -59,13 +60,16 @@ public class ApplicationAutoConfiguration {
     static final  Logger _logger = LoggerFactory.getLogger(ApplicationAutoConfiguration.class);
 
     @Bean
-    PasswordReciprocal passwordReciprocal(AuthJwkConfig authJwkConfig,
+    PasswordReciprocal passwordReciprocal(
+    		ApplicationConfig applicationConfig,
+    		AuthJwkConfig authJwkConfig,
     		@Value("${maxkey.crypto.reciprocal:}") String reciprocalKey) {
-    	authJwkConfig.checkProductionEnvironmentSecret();
+    	authJwkConfig.checkProductionEnvironmentSecret(applicationConfig);
     	
     	if(StringUtils.length(reciprocalKey) < 22) {
 			_logger.warn("Production Environment [maxkey.crypto.reciprocal] The reciprocal key is default or length is less than 22, it will be a security risk.");
-		}else {
+			applicationConfig.setDefaultSecretWarning(true);
+    	}else {
 			PasswordReciprocal.setReciprocalKey(reciprocalKey);
 		}
     	_logger.debug("init PasswordReciprocal .");

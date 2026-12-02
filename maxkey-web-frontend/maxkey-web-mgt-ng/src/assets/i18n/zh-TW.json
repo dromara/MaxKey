@@ -67,6 +67,11 @@
 			},
 			"website":"官方网站"
 		},
+    "safety": {
+      "warning": "安全提示",
+      "defaultSecretWarning": "默認密鑰警告",
+      "defaultSecretWarningContent": "出於安全考慮，請修改以下默認設置。"
+    },
 		"home": {
 			"onlineUsers": "在線用戶",
 
