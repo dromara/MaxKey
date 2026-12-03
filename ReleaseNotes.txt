@@ -1,6 +1,6 @@
 ﻿MaxKey v 4.2.1 2026/12/24
     *(MAXKEY-261201) springBoot升级至 4.2.0
-    *(MAXKEY-261202) 增加Congress信任和CongressRight权限，授权应用可以通过接口登录到maxkey by @limingxin
+    *(MAXKEY-261202) 增加Congress信任和CongressRight权限，授权应用可以通过接口登录到maxkey,TrustedAuthenticationProvider功能增强 by @limingxin
     *(MAXKEY-261203) PasswordReciprocal增强，用户可以配置外部密钥，兼容老版本的密码
     *(MAXKEY-261204) 增加生产环境默认密钥风险警示
     *(MAXKEY-261205) SAML功能优化 opensaml 依赖 freemarker
@@ -20,7 +20,8 @@
     *(MAXKEY-261219) 收敛mgt登录功能，删除MobileAuthenticationProvider
     *(MAXKEY-261220) jwt 验证增加Issuer和签名算法校验
     *(MAXKEY-261221) 默认密钥警告提醒
-    *(MAXKEY-261222) 依赖项引用、更新和升级
+    *(MAXKEY-261222) #282 fix: 授权页全选时多层资源树孙辈资源丢失，导致授权被静默撤销 by @lianrongfa
+    *(MAXKEY-261223) 依赖项引用、更新和升级
             springVersion                   7.1.0
             springBootVersion               4.2.0
             springDataVersion               4.2.0
