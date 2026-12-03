@@ -85,13 +85,13 @@ export class PermissionRoleComponent implements OnInit {
   onSave(e: MouseEvent): void {
     e.preventDefault();
     let _resourceId = '';
-    this.nzTreeComponent.getCheckedNodeList().forEach(node => {
+    // 级联模式下 getCheckedNodeList() 只返回最顶层选中节点（后代被过滤），
+    // 必须递归收集整棵子树，否则三层及以上树的孙辈资源会丢失
+    const appendNode = (node: NzTreeNode): void => {
       _resourceId = `${node.key},${_resourceId}`;
-      //append Children
-      node.getChildren().forEach(childNode => {
-        _resourceId = `${childNode.key},${_resourceId}`;
-      });
-    });
+      node.getChildren().forEach(childNode => appendNode(childNode));
+    };
+    this.nzTreeComponent.getCheckedNodeList().forEach(node => appendNode(node));
     //HalfChecked
     this.nzTreeComponent.getHalfCheckedNodeList().forEach(node => {
       _resourceId = `${node.key},${_resourceId}`;
