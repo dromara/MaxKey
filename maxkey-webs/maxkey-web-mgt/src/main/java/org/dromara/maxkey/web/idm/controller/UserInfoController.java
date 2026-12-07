@@ -384,9 +384,9 @@ public class UserInfoController {
         // 工作-省
         userInfo.setWorkRegion(ExcelUtils.getValue(row, 25));
         // 工作-城市
-        userInfo.setTimeZone(ExcelUtils.getValue(row, 26));
+        userInfo.setWorkLocality(ExcelUtils.getValue(row, 26));
         // 工作-地址
-        userInfo.setWorkLocality(ExcelUtils.getValue(row, 27));
+        userInfo.setWorkStreetAddress(ExcelUtils.getValue(row, 27));
         // 邮编
         userInfo.setWorkPostalCode(ExcelUtils.getValue(row, 28));
         // 传真
