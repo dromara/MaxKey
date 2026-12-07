@@ -149,7 +149,7 @@ public class FeishuUsersService extends AbstractSynchronizerService implements I
             try {
                 Object sourceValue = null;
                 if("status".equals(sourceProperty)){
-                    if (user.getStatus().isIs_activated()) {
+                    if (user.getStatus() != null && user.getStatus().isIs_activated()) {
                         setFieldValue(userInfo, "status", ConstsStatus.ACTIVE);
                     } else {
                         setFieldValue(userInfo, "status", ConstsStatus.INACTIVE);
