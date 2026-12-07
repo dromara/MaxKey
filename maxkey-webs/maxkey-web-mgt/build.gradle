@@ -62,4 +62,9 @@ dependencies {
    	implementation project(":maxkey-synchronizers:maxkey-synchronizer-ldap")
    	implementation project(":maxkey-synchronizers:maxkey-synchronizer-workweixin")
    	implementation project(":maxkey-synchronizers:maxkey-synchronizer-dingtalk")
+    testRuntimeOnly group: 'org.junit.platform', name: 'junit-platform-launcher', version: "${junitVersion}"
+}
+
+test {
+    useJUnitPlatform()
 }
