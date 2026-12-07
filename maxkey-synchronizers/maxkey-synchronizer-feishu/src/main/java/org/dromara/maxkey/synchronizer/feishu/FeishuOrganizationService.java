@@ -18,12 +18,14 @@
 package org.dromara.maxkey.synchronizer.feishu;
 
 import java.lang.reflect.InvocationTargetException;
+import java.net.URI;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.concurrent.LinkedBlockingQueue;
 
+import org.apache.http.client.utils.URIBuilder;
 import org.dromara.maxkey.constants.ConstsStatus;
 import org.dromara.maxkey.entity.SynchroRelated;
 import org.dromara.maxkey.entity.idm.Organizations;
@@ -69,40 +71,48 @@ public class FeishuOrganizationService extends AbstractSynchronizerService imple
         //child
         try {
             while(deptsQueue.element() != null) {
-                FeishuDeptsResponse rsp = requestDepartmentList(access_token,deptsQueue.poll());
-                if(rsp.getCode() == 0 && rsp.getData().getItems() != null) {
-                    for(FeishuDepts dept : rsp.getData().getItems()) {
-                        _logger.debug("dept : id {} , Parent {} , Name {} , od {}" ,
-                                 dept.getDepartment_id(),
-                                 dept.getParent_department_id(),
-                                 dept.getName(),
-                                 dept.getOpen_department_id()
-                                 );
-                        deptsQueue.add(dept.getOpen_department_id());
-                        //synchro Related
-                        SynchroRelated synchroRelated = 
-                                synchroRelatedService.findByOriginId(
-                                        this.synchronizer,dept.getOpen_department_id(),Organizations.CLASS_TYPE );
-                        //Parent
-                        SynchroRelated synchroRelatedParent =
-                                synchroRelatedService.findByOriginId(
-                                        this.synchronizer,dept.getParent_department_id(),Organizations.CLASS_TYPE);
-                        Organizations organization = buildOrganizationByFieldMap(dept,synchroRelatedParent);
-                        if(synchroRelated == null) {
-                            organization.setId(organization.generateId());
-                            organizationsService.insert(organization);
-                            _logger.debug("Organizations : " + organization);
-                            synchroRelated = buildSynchroRelated(organization,dept);
-                            
-                        }else {
-                            organization.setId(synchroRelated.getObjectId());
-                            organizationsService.update(organization);
+                String deptId = deptsQueue.poll();
+                String pageToken = null;
+                while (true) {
+                    FeishuDeptsResponse rsp = requestDepartmentList(access_token, deptId, pageToken);
+                    if(rsp.getCode() == 0 && rsp.getData().getItems() != null) {
+                        for(FeishuDepts dept : rsp.getData().getItems()) {
+                            _logger.debug("dept : id {} , Parent {} , Name {} , od {}" ,
+                                     dept.getDepartment_id(),
+                                     dept.getParent_department_id(),
+                                     dept.getName(),
+                                     dept.getOpen_department_id()
+                                     );
+                            deptsQueue.add(dept.getOpen_department_id());
+                            //synchro Related
+                            SynchroRelated synchroRelated =
+                                    synchroRelatedService.findByOriginId(
+                                            this.synchronizer,dept.getOpen_department_id(),Organizations.CLASS_TYPE );
+                            //Parent
+                            SynchroRelated synchroRelatedParent =
+                                    synchroRelatedService.findByOriginId(
+                                            this.synchronizer,dept.getParent_department_id(),Organizations.CLASS_TYPE);
+                            Organizations organization = buildOrganizationByFieldMap(dept,synchroRelatedParent);
+                            if(synchroRelated == null) {
+                                organization.setId(organization.generateId());
+                                organizationsService.insert(organization);
+                                _logger.debug("Organizations : " + organization);
+                                synchroRelated = buildSynchroRelated(organization,dept);
+
+                            }else {
+                                organization.setId(synchroRelated.getObjectId());
+                                organizationsService.update(organization);
+                            }
+
+
+                            synchroRelatedService.updateSynchroRelated(
+                                    this.synchronizer,synchroRelated,Organizations.CLASS_TYPE);
                         }
-                        
-                        
-                        synchroRelatedService.updateSynchroRelated(
-                                this.synchronizer,synchroRelated,Organizations.CLASS_TYPE);
                     }
+                    if (rsp.getCode() != 0 || !rsp.getData().isHas_more()) {
+                        break;
+                    }
+                    pageToken = rsp.getData().getPage_token();
                 }
             }
         } catch (NoSuchElementException e) {
@@ -112,10 +122,18 @@ public class FeishuOrganizationService extends AbstractSynchronizerService imple
     }
     
     public FeishuDeptsResponse requestDepartmentList(String access_token,String deptId) {
+        return requestDepartmentList(access_token, deptId, null);
+    }
+
+    private FeishuDeptsResponse requestDepartmentList(String access_token, String deptId, String pageToken) {
         HttpRequestAdapter request =new HttpRequestAdapter();
         HashMap<String,String> headers =new HashMap<String,String>();
         headers.put("Authorization", AuthorizationHeaderUtils.createBearer(access_token));
-        String responseBody = request.get(String.format(DEPTS_URL, deptId),headers);
+        String url = String.format(DEPTS_URL, deptId);
+        if (pageToken != null) {
+            url = new URIBuilder(URI.create(url)).addParameter("page_token", pageToken).toString();
+        }
+        String responseBody = request.get(url,headers);
         FeishuDeptsResponse deptsResponse  =JsonUtils.stringToObject(responseBody, FeishuDeptsResponse.class);
         
         _logger.trace("response : " + responseBody);
