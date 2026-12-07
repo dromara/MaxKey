@@ -14,4 +14,9 @@ dependencies {
 	
 	implementation project(":maxkey-synchronizers:maxkey-synchronizer")
    
+    testRuntimeOnly group: 'org.junit.platform', name: 'junit-platform-launcher', version: "${junitVersion}"
+}
+
+test {
+    useJUnitPlatform()
 }
