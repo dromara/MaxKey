@@ -18,10 +18,12 @@
 package org.dromara.maxkey.synchronizer.feishu;
 
 import java.lang.reflect.InvocationTargetException;
+import java.net.URI;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.http.client.utils.URIBuilder;
 import org.dromara.maxkey.constants.ConstsStatus;
 import org.dromara.maxkey.entity.SynchroRelated;
 import org.dromara.maxkey.entity.idm.UserInfo;
@@ -60,35 +62,46 @@ public class FeishuUsersService extends AbstractSynchronizerService implements I
                 HttpRequestAdapter request =new HttpRequestAdapter();
                 HashMap<String,String> headers =new HashMap<String,String>();
                 headers.put("Authorization", AuthorizationHeaderUtils.createBearer(access_token));
-                String responseBody = request.get(String.format(USERS_URL,relatedOrg.getOriginId()),headers);
-                FeishuUsersResponse usersResponse  =JsonUtils.stringToObject(responseBody, FeishuUsersResponse.class);
-                _logger.trace("response : " + responseBody);
-                if(usersResponse.getCode() == 0 && usersResponse.getData().getItems() != null) {
-                    for(FeishuUsers feiShuUser : usersResponse.getData().getItems()) {
-                        UserInfo userInfo  = buildUserInfoByFieldMapper(feiShuUser,relatedOrg);
-                        _logger.debug("userInfo : " + userInfo);
-                        userInfo.setPassword(userInfo.getUsername() + UserInfo.DEFAULT_PASSWORD_SUFFIX);
-                        userInfoService.saveOrUpdate(userInfo);
-                        
-                        SynchroRelated synchroRelated = new SynchroRelated(
-                                userInfo.getId(),
-                                userInfo.getUsername(),
-                                userInfo.getDisplayName(),
-                                UserInfo.CLASS_TYPE,
-                                synchronizer.getId(),
-                                synchronizer.getName(),
-                                feiShuUser.getOpen_id(),
-                                feiShuUser.getName(),
-                                feiShuUser.getUser_id(),
-                                feiShuUser.getUnion_id(),
-                                synchronizer.getInstId());
-                        synchroRelatedService.updateSynchroRelated(
-                                this.synchronizer,synchroRelated,UserInfo.CLASS_TYPE);
-                        
-                        synchroRelated.setOriginId(feiShuUser.getUnion_id());
-                        socialsAssociate(synchroRelated,"feishu");
-                        
+                String pageToken = null;
+                while (true) {
+                    String url = String.format(USERS_URL, relatedOrg.getOriginId());
+                    if (pageToken != null) {
+                        url = new URIBuilder(URI.create(url)).addParameter("page_token", pageToken).toString();
                     }
+                    String responseBody = request.get(url,headers);
+                    FeishuUsersResponse usersResponse  =JsonUtils.stringToObject(responseBody, FeishuUsersResponse.class);
+                    _logger.trace("response : " + responseBody);
+                    if(usersResponse.getCode() == 0 && usersResponse.getData().getItems() != null) {
+                        for(FeishuUsers feiShuUser : usersResponse.getData().getItems()) {
+                            UserInfo userInfo  = buildUserInfoByFieldMapper(feiShuUser,relatedOrg);
+                            _logger.debug("userInfo : " + userInfo);
+                            userInfo.setPassword(userInfo.getUsername() + UserInfo.DEFAULT_PASSWORD_SUFFIX);
+                            userInfoService.saveOrUpdate(userInfo);
+
+                            SynchroRelated synchroRelated = new SynchroRelated(
+                                    userInfo.getId(),
+                                    userInfo.getUsername(),
+                                    userInfo.getDisplayName(),
+                                    UserInfo.CLASS_TYPE,
+                                    synchronizer.getId(),
+                                    synchronizer.getName(),
+                                    feiShuUser.getOpen_id(),
+                                    feiShuUser.getName(),
+                                    feiShuUser.getUser_id(),
+                                    feiShuUser.getUnion_id(),
+                                    synchronizer.getInstId());
+                            synchroRelatedService.updateSynchroRelated(
+                                    this.synchronizer,synchroRelated,UserInfo.CLASS_TYPE);
+
+                            synchroRelated.setOriginId(feiShuUser.getUnion_id());
+                            socialsAssociate(synchroRelated,"feishu");
+
+                        }
+                    }
+                    if (usersResponse.getCode() != 0 || !usersResponse.getData().isHas_more()) {
+                        break;
+                    }
+                    pageToken = usersResponse.getData().getPage_token();
                 }
             }
             
