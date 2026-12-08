@@ -67,7 +67,6 @@ include ('maxkey-protocols:maxkey-protocol-formbased')
 include ('maxkey-protocols:maxkey-protocol-jwt')
 include ('maxkey-protocols:maxkey-protocol-oauth-2.0')
 include ('maxkey-protocols:maxkey-protocol-saml-2.0')
-include ('maxkey-protocols:maxkey-protocol-tokenbased')
 
 //webs
 //maxkey(sign)

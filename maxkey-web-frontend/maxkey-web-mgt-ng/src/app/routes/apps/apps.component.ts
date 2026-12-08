@@ -32,7 +32,6 @@ import { AppFormBasedDetailsEditerComponent } from './app-form-based-details-edi
 import { AppJwtDetailsEditerComponent } from './app-jwt-details-editer/app-jwt-details-editer.component';
 import { AppOauth20DetailsEditerComponent } from './app-oauth20-details-editer/app-oauth20-details-editer.component';
 import { AppSaml20DetailsEditerComponent } from './app-saml20-details-editer/app-saml20-details-editer.component';
-import { AppTokenBasedDetailsEditerComponent } from './app-token-based-details-editer/app-token-based-details-editer.component';
 import { SelectProtocolComponent } from './select-protocol/select-protocol.component';
 import { AppsService } from '../../service/apps.service';
 import { set2String } from '../../shared/index';
@@ -154,10 +153,6 @@ export class AppsComponent implements OnInit {
       }
       case 'JWT': {
         ProtocolComponent = AppJwtDetailsEditerComponent;
-        break;
-      }
-      case 'Token_Based': {
-        ProtocolComponent = AppTokenBasedDetailsEditerComponent;
         break;
       }
       case 'Form_Based': {
