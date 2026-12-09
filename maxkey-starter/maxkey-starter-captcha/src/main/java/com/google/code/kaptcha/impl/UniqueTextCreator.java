@@ -17,13 +17,14 @@
 
 package com.google.code.kaptcha.impl;
 
+import java.security.SecureRandom;
 import java.util.Random;
 
 import com.google.code.kaptcha.text.TextProducer;
 import com.google.code.kaptcha.util.Configurable;
 
 public class UniqueTextCreator  extends Configurable implements TextProducer{
-    Random rand = new Random();
+    Random rand = new SecureRandom();
     
     @Override
     public String getText() {
