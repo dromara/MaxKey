@@ -29,8 +29,8 @@ public class PasswordReciprocalTest {
         System.out.println("encode "+encode);
         System.out.println("decoder "+PasswordReciprocal.getInstance().decoder(encode));
         
-        PasswordReciprocal.setReciprocalKey("5da4e05b8e67049d599ea3ed02f095a8d");
-        encode = "$2b$10$i0iY3dS7G7122ba7e53a3825e9c4b5965de9a092348482627c5f086ef";
+        PasswordReciprocal.setReciprocalKey("5da4e05b8e67049d599ea3ed02f");
+        encode = "$2b$10$5UH4px/km1d96c2f15265a929729f9a1271ac1cce7f3def5cc5b0098416ff30262fab7e7a";
         System.out.println("decoder "+PasswordReciprocal.getInstance().decoder(encode));
         
         System.out.println("matches "+PasswordReciprocal.getInstance().matches(pass,encode));

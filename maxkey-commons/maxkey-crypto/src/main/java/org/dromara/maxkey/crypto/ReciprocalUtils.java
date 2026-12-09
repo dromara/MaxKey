@@ -112,12 +112,13 @@ public final class ReciprocalUtils {
         try {
             if (algorithm.equals(Algorithm.DES)) {
                 secretKey = secretKey.substring(0, 8);
-            } else if (algorithm.equals(Algorithm.AES) || algorithm.equals(Algorithm.Blowfish)) {
+            } else if (algorithm.equals(Algorithm.Blowfish)) {
                 secretKey = secretKey.substring(0, 16);
+            } else if (algorithm.equals(Algorithm.AES)) {
+                secretKey = secretKey.substring(0, 32);
             } else if (algorithm.equals(Algorithm.DESede)) {
                 secretKey = secretKey.substring(0, 24);
             }
-            //System.out.println("generatorDefaultKey secretKey "+secretKey);
            return secretKey;
         } catch (Exception e) {
             e.printStackTrace();
@@ -153,13 +154,13 @@ public final class ReciprocalUtils {
     }
     
     public static String encode2Hex(String simple, String secretKey) {
-        String key = generatorDefaultKey(secretKey,Algorithm.DESede);
-        return encode2Hex(simple,key, Algorithm.DESede);
+        String key = generatorDefaultKey(secretKey,Algorithm.AES);
+        return encode2Hex(simple,key, Algorithm.AES);
     }
 
     public static String decoderHex(String ciphers, String secretKey) {
-        String key = generatorDefaultKey(secretKey,Algorithm.DESede);
-        return decoderHex(ciphers,key,Algorithm.DESede);
+        String key = generatorDefaultKey(secretKey,Algorithm.AES);
+        return decoderHex(ciphers,key,Algorithm.AES);
     }
     
     private static boolean keyLengthCheck(String secretKey, String algorithm) {
@@ -168,25 +169,25 @@ public final class ReciprocalUtils {
             if (secretKey.length() == 8) {
                 lengthCheck = true;
             } else {
-            	_logger.debug("key length is {} ,must lequal 8",secretKey.getBytes().length);
+            	_logger.error("key length is {} ,must lequal 8",secretKey.getBytes().length);
             }
         } else if (algorithm.equals(Algorithm.DESede)) {
             if (secretKey.length() == 24) {
                 lengthCheck = true;
             } else {
-            	_logger.debug("key length is {} ,must equal 24",secretKey.getBytes().length);
+            	_logger.error("key length is {} ,must equal 24",secretKey.getBytes().length);
             }
         } else if (algorithm.equals(Algorithm.AES)) {
-            if (secretKey.length() == 16) {
+            if (secretKey.length() == 32) {
                 lengthCheck = true;
             } else {
-            	_logger.debug("key length is {} ,must equal 16",secretKey.getBytes().length);
+            	_logger.error("key length is {} ,must equal 32",secretKey.getBytes().length);
             }
         } else if (algorithm.equals(Algorithm.Blowfish)) {
             if (secretKey.length() <= 16) {
                 lengthCheck = true;
             } else {
-            	_logger.debug("key length is {} ,must be less then 16",secretKey.getBytes().length);
+            	_logger.error("key length is {} ,must be less then 16",secretKey.getBytes().length);
             }
         }
         return lengthCheck;
