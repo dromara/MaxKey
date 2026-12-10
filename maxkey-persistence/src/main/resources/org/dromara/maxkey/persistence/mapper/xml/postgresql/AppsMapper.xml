@@ -32,7 +32,7 @@
         mxk_apps
         where instid = #{instId}
         <include refid="where_statement"/>
-        order by sortindex
+        order by sortindex , id
     </select>
 
 
