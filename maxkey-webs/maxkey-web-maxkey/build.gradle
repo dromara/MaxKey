@@ -41,6 +41,8 @@ dependencies {
    	
    	implementation project(":maxkey-starter:maxkey-starter-captcha")
    	implementation project(":maxkey-starter:maxkey-starter-ip2location")
+   	//implementation project(":maxkey-starter:maxkey-starter-ip2location-geoip")
+   	implementation project(":maxkey-starter:maxkey-starter-ip2location-ip2region")
 	implementation project(":maxkey-starter:maxkey-starter-otp")
 	implementation project(":maxkey-starter:maxkey-starter-passkey")
 	implementation project(":maxkey-starter:maxkey-starter-properties")

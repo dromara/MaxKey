@@ -33,6 +33,9 @@ include ('maxkey-persistence')
 //maxkey-starter
 include ('maxkey-starter:maxkey-starter-captcha')
 include ('maxkey-starter:maxkey-starter-ip2location')
+include ('maxkey-starter:maxkey-starter-ip2location-geoip')
+include ('maxkey-starter:maxkey-starter-ip2location-ip2region')
+
 include ('maxkey-starter:maxkey-starter-otp')
 include ('maxkey-starter:maxkey-starter-sms')
 include ('maxkey-starter:maxkey-starter-social')
