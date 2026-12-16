@@ -277,7 +277,7 @@ public class OrganizationsController {
         // 工作-城市
         organization.setLocality(ExcelUtils.getValue(row, 17));
         // 工作-地址
-        organization.setLocality(ExcelUtils.getValue(row, 18));
+        organization.setAddress(ExcelUtils.getValue(row, 18));
         // 邮编
         organization.setPostalCode(ExcelUtils.getValue(row, 19));
         // 详细描述
