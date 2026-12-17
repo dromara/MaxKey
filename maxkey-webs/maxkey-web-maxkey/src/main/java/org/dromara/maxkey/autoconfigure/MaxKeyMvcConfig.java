@@ -153,13 +153,10 @@ public class MaxKeyMvcConfig implements WebMvcConfigurer {
 
         registry.addInterceptor(historySingleSignOnInterceptor)
                 .addPathPatterns("/authz/basic/*")
-                .addPathPatterns("/authz/ltpa/*")
                 // Extend api
                 .addPathPatterns("/authz/api/*")
                 // Form based
                 .addPathPatterns("/authz/formbased/*")
-                // Token based
-                .addPathPatterns("/authz/tokenbased/*")
                 // JWT
                 .addPathPatterns("/authz/jwt/*")
                 // SAML
