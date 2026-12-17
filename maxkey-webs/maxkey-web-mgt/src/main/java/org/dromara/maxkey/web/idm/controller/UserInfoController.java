@@ -25,11 +25,15 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -327,8 +331,18 @@ public class UserInfoController {
     }
     
     
+    private String getPostalCodeValue(Row row, int columnIndex, DataFormatter formatter) {
+        Cell cell = row.getCell(columnIndex);
+        if (cell != null && cell.getCellType() == CellType.NUMERIC) {
+            return formatter.formatCellValue(cell).trim();
+        }
+        return ExcelUtils.getValue(cell);
+    }
+
     public UserInfo buildUserFromSheetRow(Row row,UserInfo currentUser) {
         UserInfo userInfo = new UserInfo();
+        // Postal codes are identifiers; preserve displayed numeric formatting.
+        DataFormatter postalCodeFormatter = new DataFormatter(Locale.ROOT);
         userInfo.setCreatedDate(new Date());
         // 登录账号
         userInfo.setUsername(ExcelUtils.getValue(row, 0));
@@ -388,7 +402,7 @@ public class UserInfoController {
         // 工作-地址
         userInfo.setWorkStreetAddress(ExcelUtils.getValue(row, 27));
         // 邮编
-        userInfo.setWorkPostalCode(ExcelUtils.getValue(row, 28));
+        userInfo.setWorkPostalCode(getPostalCodeValue(row, 28, postalCodeFormatter));
         // 传真
         userInfo.setWorkFax(ExcelUtils.getValue(row, 29));
         // 工作电话
@@ -418,7 +432,7 @@ public class UserInfoController {
         // 家庭地址
         userInfo.setHomeStreetAddress(ExcelUtils.getValue(row, 42));
         // 家庭邮编
-        userInfo.setHomePostalCode(ExcelUtils.getValue(row, 43));
+        userInfo.setHomePostalCode(getPostalCodeValue(row, 43, postalCodeFormatter));
         // 家庭传真
         userInfo.setHomeFax(ExcelUtils.getValue(row, 44));
         // 家庭电话
