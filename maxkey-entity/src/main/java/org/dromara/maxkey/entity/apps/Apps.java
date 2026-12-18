@@ -1,51 +1,49 @@
 /*
  * Copyright [2022] [MaxKey of copyright http://www.maxkey.top]
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *     http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
- 
 
 package org.dromara.maxkey.entity.apps;
 
 import java.io.Serializable;
 import java.util.Date;
 
+import org.dromara.maxkey.crypto.Base64Utils;
 import org.dromara.mybatis.jpa.entity.JpaEntity;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import org.dromara.maxkey.constants.ConstsBoolean;
-import org.dromara.maxkey.crypto.Base64Utils;
-
-import com.fasterxml.jackson.annotation.JsonFormat;
 
 @Entity
 @Table(name = "MXK_APPS")
 public class Apps extends JpaEntity implements Serializable {
 
     /**
-     * 
+     *
      */
     private static final long serialVersionUID = -6264641546959620712L;
 
     public static final class CREDENTIALS {
         public static final String USER_DEFINED = "user_defined";
-        public static final String SHARED         = "shared";
-        public static final String SYSTEM         = "system";
-        public static final String NONE         = "none";
+        public static final String SHARED = "shared";
+        public static final String SYSTEM = "system";
+        public static final String NONE = "none";
     }
 
     public static final class VISIBLE {
@@ -60,7 +58,7 @@ public class Apps extends JpaEntity implements Serializable {
     @GeneratedValue
     protected String id;
     /**
-     * 
+     *
      */
     @Column
     private String appName;
@@ -69,10 +67,13 @@ public class Apps extends JpaEntity implements Serializable {
      */
     @Column
     private String loginUrl;
+
     @Column
     private String category;
+
     @Column
     private String protocol;
+
     @Column
     private String secret;
     /*
@@ -80,14 +81,15 @@ public class Apps extends JpaEntity implements Serializable {
      */
     @Column
     private byte[] icon;
+
     private String iconBase64;
     String iconId;
-    
+
     @Column
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private int visible;
-    
-    //引导方式 IDP OR SP,default is IDP
+
+    // 引导方式 IDP OR SP,default is IDP
     @Column
     private String inducer;
     /*
@@ -95,6 +97,7 @@ public class Apps extends JpaEntity implements Serializable {
      */
     @Column
     private String vendor;
+
     @Column
     private String vendorUrl;
 
@@ -103,20 +106,26 @@ public class Apps extends JpaEntity implements Serializable {
      */
     @Column
     private String credential;
+
     @Column
     private String sharedUsername;
+
     @Column
     private String sharedPassword;
+
     @Column
     private String systemUserAttr;
 
     // 获取第三方token凭证
     @Column
     private String principal;
+
     @Column
     private String credentials;
+
     @Column
     private String logoutUrl;
+
     @Column
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private int logoutType;
@@ -125,62 +134,66 @@ public class Apps extends JpaEntity implements Serializable {
      */
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private int isExtendAttr;
+
     private String extendAttr;
-    
+
     private String userPropertys;
 
-    /**
-     * Signature for client verify create by SignaturePublicKey &
-     * SignaturePrivateKey issuer is domain name subject is app id append domain
-     * name
-     */
-    @Column
-    private int isSignature;
     @Column
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private int isAdapter;
+
     @Column
     private String adapterId;
-    
+
     @Column
     private String adapterName;
-    
+
     @Column
     private String adapter;
 
     @Column
     private String frequently;
-    
+
     @Column
     protected int sortIndex;
+
     @Column
     protected int status;
+
     @Column
     protected String createdBy;
+
     @Column
     protected Date createdDate;
+
     @Column
     protected String modifiedBy;
+
     @Column
     protected Date modifiedDate;
+
     @Column
     protected String description;
+
     @Column
     protected String resourceMgt;
+
     @Column
     protected String openapiRight;
+
     @Column
     protected String congressRight;
+
     @Column
     private String instId;
-    
+
     private String instName;
-    
+
     protected String loginDateTime;
-    
+
     public Apps() {
         super();
-        isSignature = ConstsBoolean.FALSE;
     }
 
     public String getId() {
@@ -195,13 +208,9 @@ public class Apps extends JpaEntity implements Serializable {
         return appName;
     }
 
-
-
     public void setAppName(String appName) {
         this.appName = appName;
     }
-
-
 
     /**
      * @return the loginUrl
@@ -259,7 +268,6 @@ public class Apps extends JpaEntity implements Serializable {
         this.secret = secret;
     }
 
-    
     public String getFrequently() {
         return frequently;
     }
@@ -297,9 +305,9 @@ public class Apps extends JpaEntity implements Serializable {
     public void setIconBase64(String iconBase64) {
         this.iconBase64 = iconBase64;
     }
-    
+
     public void transIconBase64() {
-        if(icon !=null) {
+        if (icon != null) {
             this.iconBase64 = Base64Utils.encodeImage(icon);
         }
     }
@@ -325,8 +333,6 @@ public class Apps extends JpaEntity implements Serializable {
     public void setDescription(String description) {
         this.description = description;
     }
-
- 
 
     /**
      * @return the vendor
@@ -456,14 +462,6 @@ public class Apps extends JpaEntity implements Serializable {
         this.visible = visible;
     }
 
-    public int getIsSignature() {
-        return isSignature;
-    }
-
-    public void setIsSignature(int isSignature) {
-        this.isSignature = isSignature;
-    }
-
     /**
      * @return the isAdapter
      */
@@ -524,7 +522,6 @@ public class Apps extends JpaEntity implements Serializable {
         this.modifiedBy = modifiedBy;
     }
 
-
     /**
      * @return the createdDate
      */
@@ -532,16 +529,12 @@ public class Apps extends JpaEntity implements Serializable {
         return createdDate;
     }
 
-
-
     /**
      * @param createdDate the createdDate to set
      */
     public void setCreatedDate(Date createdDate) {
         this.createdDate = createdDate;
     }
-
-
 
     /**
      * @return the modifiedDate
@@ -564,7 +557,7 @@ public class Apps extends JpaEntity implements Serializable {
     public void setStatus(int status) {
         this.status = status;
     }
-    
+
     public String getInducer() {
         return inducer;
     }
@@ -572,32 +565,32 @@ public class Apps extends JpaEntity implements Serializable {
     public void setInducer(String inducer) {
         this.inducer = inducer;
     }
-    
+
     public String getResourceMgt() {
-		return resourceMgt;
-	}
+        return resourceMgt;
+    }
 
-	public void setResourceMgt(String resourceMgt) {
-		this.resourceMgt = resourceMgt;
-	}
+    public void setResourceMgt(String resourceMgt) {
+        this.resourceMgt = resourceMgt;
+    }
 
-	public String getOpenapiRight() {
-		return openapiRight;
-	}
+    public String getOpenapiRight() {
+        return openapiRight;
+    }
 
-	public void setOpenapiRight(String openapiRight) {
-		this.openapiRight = openapiRight;
-	}
+    public void setOpenapiRight(String openapiRight) {
+        this.openapiRight = openapiRight;
+    }
 
-	public String getCongressRight() {
-		return congressRight;
-	}
+    public String getCongressRight() {
+        return congressRight;
+    }
 
-	public void setCongressRight(String congressRight) {
-		this.congressRight = congressRight;
-	}
+    public void setCongressRight(String congressRight) {
+        this.congressRight = congressRight;
+    }
 
-	public String getLogoutUrl() {
+    public String getLogoutUrl() {
         return logoutUrl;
     }
 
@@ -613,7 +606,6 @@ public class Apps extends JpaEntity implements Serializable {
         this.logoutType = logoutType;
     }
 
-    
     public String getLoginDateTime() {
         return loginDateTime;
     }
@@ -701,8 +693,6 @@ public class Apps extends JpaEntity implements Serializable {
         builder.append(extendAttr);
         builder.append(", userPropertys=");
         builder.append(userPropertys);
-        builder.append(", isSignature=");
-        builder.append(isSignature);
         builder.append(", isAdapter=");
         builder.append(isAdapter);
         builder.append(", adapterId=");
@@ -730,5 +720,4 @@ public class Apps extends JpaEntity implements Serializable {
         builder.append("]");
         return builder.toString();
     }
-
 }

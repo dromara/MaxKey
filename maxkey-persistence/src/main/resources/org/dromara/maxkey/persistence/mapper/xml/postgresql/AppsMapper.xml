@@ -54,7 +54,6 @@
                              isextendattr,
                              extendattr,
                              userpropertys,
-                             issignature,
                              isadapter,
                              adapterid,
                              adaptername,
@@ -86,7 +85,6 @@
                 #{isExtendAttr},
                 #{extendAttr},
                 #{userPropertys},
-                #{isSignature},
                 #{isAdapter},
                 #{adapterId},
                 #{adapterName},
@@ -126,7 +124,6 @@
         extendattr			=	#{extendAttr},
         -->
         userpropertys = #{userPropertys},
-        issignature = #{isSignature},
 
         <if test="adapter != null">
             isadapter = #{isAdapter},
@@ -137,6 +134,9 @@
         principal = #{principal},
         credentials = #{credentials},
         visible = #{visible},
+        resourceMgt			=	#{resourceMgt},
+		openapiRight		=	#{openapiRight},
+		congressRight       =   #{congressRight},
         sortindex = #{sortIndex},
 
         modifiedby = #{modifiedBy},
