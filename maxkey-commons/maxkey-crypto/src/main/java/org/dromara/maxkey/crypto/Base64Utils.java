@@ -90,10 +90,10 @@ public final class Base64Utils {
 
     public static String fileToBase64(String fileName) throws Exception {
         File file = new File(fileName);
-        FileInputStream inputFile = new FileInputStream(file);
         byte[] buffer = new byte[(int) file.length()];
-        inputFile.read(buffer);
-        inputFile.close();
+        try (FileInputStream inputFile = new FileInputStream(file)) {
+            inputFile.read(buffer);
+        }
         return encodeBase64(buffer);
 
     }
