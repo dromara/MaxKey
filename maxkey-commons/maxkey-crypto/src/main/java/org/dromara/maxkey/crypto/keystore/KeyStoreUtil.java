@@ -463,10 +463,9 @@ public final class KeyStoreUtil {
      */
     public static Certificate loadCertificateFromFile(String certificatePath) throws Exception {
         CertificateFactory certificateFactory = CertificateFactory.getInstance(X509);
-        FileInputStream in = new FileInputStream(certificatePath);
-        Certificate certificate = certificateFactory.generateCertificate(in);
-        in.close();
-        return certificate;
+        try (FileInputStream in = new FileInputStream(certificatePath)) {
+            return certificateFactory.generateCertificate(in);
+        }
     }
 
     /** */
@@ -818,3 +817,4 @@ public final class KeyStoreUtil {
      */
 
 }
+
