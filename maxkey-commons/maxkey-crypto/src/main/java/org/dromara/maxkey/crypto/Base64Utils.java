@@ -108,9 +108,9 @@ public final class Base64Utils {
 
     public static void decodeBase64ToFile(String base64Code, String targetPath) throws Exception {
         byte[] buffer = decoderBase64(base64Code);
-        FileOutputStream out = new FileOutputStream(targetPath);
-        out.write(buffer);
-        out.close();
+        try (FileOutputStream out = new FileOutputStream(targetPath)) {
+            out.write(buffer);
+        }
 
     }
 
@@ -124,9 +124,9 @@ public final class Base64Utils {
 
     public static void base64ToFile(String base64Code, String targetPath) throws Exception {
         byte[] buffer = base64Code.getBytes();
-        FileOutputStream out = new FileOutputStream(targetPath);
-        out.write(buffer);
-        out.close();
+        try (FileOutputStream out = new FileOutputStream(targetPath)) {
+            out.write(buffer);
+        }
     }
 
     /**
@@ -169,3 +169,4 @@ public final class Base64Utils {
     }
 
 }
+
