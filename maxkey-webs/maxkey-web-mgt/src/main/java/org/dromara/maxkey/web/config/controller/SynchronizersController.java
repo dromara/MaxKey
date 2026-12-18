@@ -73,7 +73,7 @@ public class SynchronizersController {
             synchronizers.setCredentials(PasswordReciprocal.getInstance().encode(synchronizers.getCredentials()));
         }
         // Cron 表达式验证，如果不为空，则必须是有效的 Cron 表达式
-        if (!StringUtils.isNotBlank(synchronizers.getScheduler())
+        if (StringUtils.isNotBlank(synchronizers.getScheduler())
                 && !CronExpression.isValidExpression(synchronizers.getScheduler())) {
             return Message.failed("Cron 表达式无效");
         }
@@ -90,7 +90,7 @@ public class SynchronizersController {
         synchronizers.setInstId(currentUser.getInstId());
         synchronizers.setCredentials(PasswordReciprocal.getInstance().encode(synchronizers.getCredentials()));
         // Cron 表达式验证，如果不为空，则必须是有效的 Cron 表达式
-        if (!StringUtils.isNotBlank(synchronizers.getScheduler())
+        if (StringUtils.isNotBlank(synchronizers.getScheduler())
                 && !CronExpression.isValidExpression(synchronizers.getScheduler())) {
             return Message.failed("Cron 表达式无效");
         }

@@ -61,8 +61,6 @@
 			extendattr,
 			userpropertys,
 			
-			issignature,
-			
 			isadapter,
 			adapterid,
 			adaptername,
@@ -74,6 +72,7 @@
 			visible,
 			resourceMgt,
 			openapiRight,
+			congressRight,
 			
 			sortindex,
 			
@@ -105,7 +104,6 @@
 			#{isExtendAttr},
 			#{extendAttr},
 			#{userPropertys},
-			#{isSignature},
 			
 			#{isAdapter},
 			#{adapterId},
@@ -118,6 +116,7 @@
 			#{visible},
 			#{resourceMgt},
 			#{openapiRight},
+			#{congressRight},
 			
 			#{sortIndex},
 			
@@ -156,7 +155,6 @@
 			extendattr			=	#{extendAttr},
 			-->
 			userpropertys		=	#{userPropertys},
-			issignature			=	#{isSignature},
 			
 			<if test="adapter != null">
 			isadapter			=	#{isAdapter},
@@ -172,6 +170,8 @@
 			visible				=	#{visible},
 			resourceMgt			=	#{resourceMgt},
 			openapiRight		=	#{openapiRight},
+			congressRight       =   #{congressRight},
+			
 			sortindex			=	#{sortIndex},
 			
 			modifiedby			=	#{modifiedBy},
