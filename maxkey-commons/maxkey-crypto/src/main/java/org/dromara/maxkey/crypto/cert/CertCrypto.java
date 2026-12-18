@@ -146,22 +146,21 @@ public class CertCrypto {
         Cipher cipher = Cipher.getInstance(privateKey.getAlgorithm());
         cipher.init(Cipher.ENCRYPT_MODE, privateKey);
         File srcFile = new File(srcFilePath);
-        FileInputStream in = new FileInputStream(srcFile);
         File destFile = new File(destFilePath);
         if (!destFile.getParentFile().exists()) {
             destFile.getParentFile().mkdirs();
         }
         destFile.createNewFile();
-        OutputStream out = new FileOutputStream(destFile);   
         byte[] data = new byte[MAX_ENCRYPT_BLOCK];
-        byte[] encryptedData;    // 加密�?
-        while (in.read(data) != -1) {
-            encryptedData = cipher.doFinal(data);
-            out.write(encryptedData, 0, encryptedData.length);
-            out.flush();
+        byte[] encryptedData;
+        try (FileInputStream in = new FileInputStream(srcFile);
+                OutputStream out = new FileOutputStream(destFile)) {
+            while (in.read(data) != -1) {
+                encryptedData = cipher.doFinal(data);
+                out.write(encryptedData, 0, encryptedData.length);
+                out.flush();
+            }
         }
-        out.close();
-        in.close();
     }
 
     /** *//**
@@ -311,22 +310,21 @@ public class CertCrypto {
         Cipher cipher = Cipher.getInstance(publicKey.getAlgorithm());
         cipher.init(Cipher.DECRYPT_MODE, publicKey);
         File srcFile = new File(srcFilePath);
-        FileInputStream in = new FileInputStream(srcFile);
         File destFile = new File(destFilePath);
         if (!destFile.getParentFile().exists()) {
             destFile.getParentFile().mkdirs();
         }
         destFile.createNewFile();
-        OutputStream out = new FileOutputStream(destFile);   
         byte[] data = new byte[MAX_DECRYPT_BLOCK];
-        byte[] decryptedData;    // 解密�?
-        while (in.read(data) != -1) {
-            decryptedData = cipher.doFinal(data);
-            out.write(decryptedData, 0, decryptedData.length); 
-            out.flush();
+        byte[] decryptedData;
+        try (FileInputStream in = new FileInputStream(srcFile);
+                OutputStream out = new FileOutputStream(destFile)) {
+            while (in.read(data) != -1) {
+                decryptedData = cipher.doFinal(data);
+                out.write(decryptedData, 0, decryptedData.length);
+                out.flush();
+            }
         }
-        out.close();
-        in.close();
     }
   
     
