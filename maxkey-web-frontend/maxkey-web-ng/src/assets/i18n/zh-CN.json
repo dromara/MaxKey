@@ -34,6 +34,7 @@
 			"email": "邮箱",
 			"captcha": "图形验证码",
 			"sendCaptcha": "发送验证码",
+			"sendCaptchaFirst": "请先发送验证码",
 			"password": "新密码",
 			"confirmPassword": "确认新密码",
 			"login": "返回登录",

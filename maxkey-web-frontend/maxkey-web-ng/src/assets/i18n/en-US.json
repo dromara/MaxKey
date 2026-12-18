@@ -34,6 +34,7 @@
 			"email": "Email",
 			"captcha": "Picture Captcha",
 			"sendCaptcha": "Send Captcha",
+			"sendCaptchaFirst": "Please send the captcha first",
 			"password": "New Password",
 			"confirmPassword": "Confirm Password",
 			"login": "Back Login",

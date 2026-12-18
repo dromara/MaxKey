@@ -32,6 +32,7 @@
 			"email": "郵箱",
 			"captcha": "圖形驗證碼",
 			"sendCaptcha": "發送驗證碼",
+			"sendCaptchaFirst": "請先發送驗證碼",
 			"password": "新密碼",
 			"confirmPassword": "確認新密碼",
 			"login": "返回登錄",

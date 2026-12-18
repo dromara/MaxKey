@@ -26,7 +26,7 @@
           <nz-form-control nzErrorTip="">
             <nz-input-wrapper>
               <nz-icon nzInputPrefix nzType="mail" />
-              <input nz-input formControlName="email" placeholder="{{ 'mxk.forgot.email' | i18n }}" nzSize="large" />
+              <input nz-input formControlName="email" placeholder="{{ 'mxk.forgot.email' | i18n }}" nzSize="large" (input)="onTargetChange()" />
             </nz-input-wrapper>
           </nz-form-control>
         </nz-form-item>
@@ -36,7 +36,7 @@
           <nz-form-control [nzErrorTip]="">
             <nz-input-wrapper>
               <nz-icon nzInputPrefix nzType="mobile" />
-              <input nz-input formControlName="mobile" placeholder="{{ 'mxk.forgot.mobile' | i18n }}" nzSize="large" />
+              <input nz-input formControlName="mobile" placeholder="{{ 'mxk.forgot.mobile' | i18n }}" nzSize="large" (input)="onTargetChange()" />
             </nz-input-wrapper>
             <ng-template #mobileErrorTip let-i>
               @if (i.errors.required) {

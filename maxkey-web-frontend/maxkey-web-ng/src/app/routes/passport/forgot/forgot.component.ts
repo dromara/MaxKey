@@ -47,6 +47,7 @@ export class ForgotComponent implements OnInit {
   formGroup: FormGroup;
   state = '';
   step = 0;
+  otpSent = false;
   forgotType = 'mobile';
   passwordVisible = false;
   loading = false;
@@ -147,6 +148,7 @@ export class ForgotComponent implements OnInit {
           }
           this.userId = res.data.userId;
           this.username = res.data.username;
+          this.otpSent = true;
           this.count = 59;
           this.interval$ = setInterval(() => {
             this.count -= 1;
@@ -174,6 +176,7 @@ export class ForgotComponent implements OnInit {
           }
           this.userId = res.data.userId;
           this.username = res.data.username;
+          this.otpSent = true;
           this.count = 59;
           this.interval$ = setInterval(() => {
             this.count -= 1;
@@ -188,21 +191,8 @@ export class ForgotComponent implements OnInit {
   }
 
   onNextReset(e: MouseEvent) {
-    if (this.forgotType == 'mobile' && this.mobile.invalid) {
-      this.mobile.markAsDirty({ onlySelf: true });
-      this.mobile.updateValueAndValidity({ onlySelf: true });
-      return;
-    }
-
-    if (this.forgotType == 'email' && this.email.invalid) {
-      this.email.markAsDirty({ onlySelf: true });
-      this.email.updateValueAndValidity({ onlySelf: true });
-      return;
-    }
-
-    if (this.captcha.invalid) {
-      this.captcha.markAsDirty({ onlySelf: true });
-      this.captcha.updateValueAndValidity({ onlySelf: true });
+    if (!this.otpSent) {
+      this.msg.warning(this.i18n.fanyi('mxk.forgot.sendCaptchaFirst'));
       return;
     }
 
@@ -212,18 +202,7 @@ export class ForgotComponent implements OnInit {
       return;
     }
 
-    //this.step = 1;
-    //判断验证码
-    this.forgotPasswordService
-      .validateCaptcha({ userId: this.userId, state: this.state, captcha: this.captcha.value, otpCaptcha: this.otpCaptcha.value })
-      .subscribe(res => {
-        if (res.code !== 0) {
-          this.msg.error(this.i18n.fanyi('app.login.message-invalid-verification-code'));
-          this.cdr.detectChanges();
-          return;
-        }
-        this.step = 1;
-      });
+    this.step = 1;
   }
 
   onSubmit(e: MouseEvent) {
@@ -253,7 +232,7 @@ export class ForgotComponent implements OnInit {
           if (res.code !== 0) {
             this.msg.error(this.i18n.fanyi('mxk.alert.operate.error'));
             this.getImageCaptcha();
-            this.step = 1;
+            this.step = 0;
             this.cdr.detectChanges();
             return;
           }
@@ -266,12 +245,17 @@ export class ForgotComponent implements OnInit {
   }
 
   ngModelChange() {
+    this.otpSent = false;
     if (this.forgotType == 'email') {
       this.mobile.reset();
     }
     if (this.forgotType == 'mobile') {
       this.email.reset();
     }
+  }
+
+  onTargetChange() {
+    this.otpSent = false;
   }
 
   dynamicallyCheckConfirm(value: any): void {
