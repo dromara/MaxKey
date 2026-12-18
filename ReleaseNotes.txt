@@ -1,7 +1,7 @@
 ﻿MaxKey v 4.2.1 2026/12/24
     *(MAXKEY-261201) springBoot升级至 4.2.0
     *(MAXKEY-261202) 增加Congress信任和CongressRight权限，授权应用可以通过接口登录到maxkey,TrustedAuthenticationProvider功能增强 by @limingxin
-    *(MAXKEY-261203) PasswordReciprocal增强，用户可以配置外部密钥，兼容老版本的密码
+    *(MAXKEY-261203) PasswordReciprocal增强使用AES-GCM，用户可以配置外部密钥，兼容老版本的密码
     *(MAXKEY-261204) 增加生产环境默认密钥风险警示
     *(MAXKEY-261205) SAML功能优化 opensaml 依赖 freemarker
     *(MAXKEY-261206) IpLocation 优化
@@ -21,7 +21,22 @@
     *(MAXKEY-261220) jwt 验证增加Issuer和签名算法校验
     *(MAXKEY-261221) 默认密钥警告提醒
     *(MAXKEY-261222) #282 fix: 授权页全选时多层资源树孙辈资源丢失，导致授权被静默撤销 by @lianrongfa
-    *(MAXKEY-261223) 依赖项引用、更新和升级
+    *(MAXKEY-261223) fix: handle missing status in mapped Feishu users by @zhangguilu
+    *(MAXKEY-261224) fix: preserve work address fields in Excel user imports by @zhangguilu
+    *(MAXKEY-261225) fix: synchronize every page of Feishu departments and users by @zhangguilu
+    *(MAXKEY-261226) fix: preserve formatted postal codes in Excel user imports by @zhangguilu
+    *(MAXKEY-261227) fix: keep organization city and address separate during Excel import @zhangguilu
+    *(MAXKEY-261228) 移除maxkey-protocol-tokenbased，属于自定义极少用
+    *(MAXKEY-261229) UniqueTextCreator SecureRandom
+    *(MAXKEY-261230) 删除无用的适配器
+    *(MAXKEY-261231) StringGenerator uuidMatches问题
+    *(MAXKEY-261232) AppsMapper fetchPageResults order by sortindex , id
+    *(MAXKEY-261233) Update FreemarkerTag
+    *(MAXKEY-261234) geoip & ip2region数据文件拆分
+    *(MAXKEY-261235) Interceptor ExtendApi优化
+    *(MAXKEY-261236) 同步器和连接器 验证Cron 表达式验证，如果不为空，则必须是有效的 Cron 表达式
+    *(MAXKEY-261237) 忘记密码优化
+    *(MAXKEY-261238) 依赖项引用、更新和升级
             springVersion                   7.1.0
             springBootVersion               4.2.0
             springDataVersion               4.2.0
