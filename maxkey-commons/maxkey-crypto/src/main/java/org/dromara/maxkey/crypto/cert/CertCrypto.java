@@ -341,16 +341,15 @@ public class CertCrypto {
         byte[] data = new byte[0];
         File file = new File(filePath);
         if (file.exists()) {
-            FileInputStream in = new FileInputStream(file);
             ByteArrayOutputStream out = new ByteArrayOutputStream(2048);
-            byte[] cache = new byte[CACHE_SIZE];
-            int nRead = 0;
-            while ((nRead = in.read(cache)) != -1) {
-                out.write(cache, 0, nRead);
-                out.flush();
+            try (FileInputStream in = new FileInputStream(file)) {
+                byte[] cache = new byte[CACHE_SIZE];
+                int nRead = 0;
+                while ((nRead = in.read(cache)) != -1) {
+                    out.write(cache, 0, nRead);
+                    out.flush();
+                }
             }
-            out.close();
-            in.close();
             data = out.toByteArray();
          }
         return data;
@@ -371,20 +370,19 @@ public class CertCrypto {
             destFile.getParentFile().mkdirs();
         }
         destFile.createNewFile();
-        OutputStream out = new FileOutputStream(destFile);
-        byte[] cache = new byte[CACHE_SIZE];
-        int nRead = 0;
-        while ((nRead = in.read(cache)) != -1) {   
-            out.write(cache, 0, nRead);
-            out.flush();
+        try (OutputStream out = new FileOutputStream(destFile)) {
+            byte[] cache = new byte[CACHE_SIZE];
+            int nRead = 0;
+            while ((nRead = in.read(cache)) != -1) {
+                out.write(cache, 0, nRead);
+                out.flush();
+            }
         }
-        out.close();
         in.close();
     }
     
     
     public static byte[] getBytesFromFile(File file) throws IOException {
-        InputStream is = new FileInputStream(file);
         long length = file.length();
         if (length > Integer.MAX_VALUE) {
             // File is too large
@@ -393,11 +391,11 @@ public class CertCrypto {
 
         int offset = 0;
         int numRead = 0;
-        while (offset < bytes.length && (numRead=is.read(bytes, offset, bytes.length-offset)) >= 0) {
-            offset += numRead;
+        try (InputStream is = new FileInputStream(file)) {
+            while (offset < bytes.length && (numRead=is.read(bytes, offset, bytes.length-offset)) >= 0) {
+                offset += numRead;
+            }
         }
-        
-        is.close();
         
         if (offset < bytes.length) {
             throw new IOException("Could not completely read file "+file.getName());
@@ -422,3 +420,4 @@ public class CertCrypto {
         System.out.println("certificate 2:"+ks.getCertificate("sp"));
     }
 }
+
