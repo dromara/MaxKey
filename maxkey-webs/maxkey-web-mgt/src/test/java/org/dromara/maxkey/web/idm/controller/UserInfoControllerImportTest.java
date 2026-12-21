@@ -22,9 +22,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.io.ByteArrayOutputStream;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.GregorianCalendar;
 import java.util.List;
 
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -85,6 +88,43 @@ class UserInfoControllerImportTest {
         UserInfo insertedUser = service.insertedUsers.get(0);
         assertWorkAddress(insertedUser, "Shanghai", "100 Century Avenue");
         assertUnrelatedFields(insertedUser);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"xls", "xlsx"})
+    void importRecognizesFormattedDatesAndPreservesText(String extension) throws Exception {
+        byte[] content;
+        try (Workbook workbook = "xls".equals(extension) ? new HSSFWorkbook() : new XSSFWorkbook(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            Row row = workbook.createSheet().createRow(3);
+            populateUser(row, "date-import-user", "Shanghai", "100 Century Avenue");
+            row.createCell(22).setCellValue(new GregorianCalendar(2026, Calendar.DECEMBER, 14));
+            CellStyle date = workbook.createCellStyle();
+            date.setDataFormat(workbook.createDataFormat().getFormat("yyyy-mm-dd"));
+            row.getCell(22).setCellStyle(date);
+            row.createCell(23).setCellValue("2027-01-15");
+            row.createCell(34).setCellValue(new GregorianCalendar(2000, Calendar.FEBRUARY, 29));
+            row.getCell(34).setCellStyle(date);
+            row.createCell(36).setCellValue(new GregorianCalendar(2020, Calendar.JULY, 1));
+            CellStyle alternate = workbook.createCellStyle();
+            alternate.setDataFormat(workbook.createDataFormat().getFormat("dd-mmm-yy"));
+            row.getCell(36).setCellStyle(alternate);
+            workbook.write(output);
+            content = output.toByteArray();
+        }
+        ExcelImport input = new ExcelImport();
+        input.setExcelFile(new MockMultipartFile("excelFile", "users." + extension,
+                "application/octet-stream", content));
+
+        Message<?> result = controller.importingUsers(input, currentUser);
+
+        assertEquals(Message.SUCCESS, result.getCode());
+        assertEquals(1, service.insertedUsers.size());
+        UserInfo imported = service.insertedUsers.get(0);
+        assertAll(
+                () -> assertEquals("2026-12-14", imported.getEntryDate()),
+                () -> assertEquals("2027-01-15", imported.getQuitDate()),
+                () -> assertEquals("2000-02-29", imported.getBirthDate()),
+                () -> assertEquals("2020-07-01", imported.getStartWorkDate()));
     }
 
     private void populateUser(Row row, String username, String city, String street) {
