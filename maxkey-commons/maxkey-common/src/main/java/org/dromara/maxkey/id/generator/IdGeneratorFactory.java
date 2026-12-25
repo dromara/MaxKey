@@ -17,6 +17,7 @@
 
 package org.dromara.maxkey.id.generator;
 
+import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
@@ -46,7 +47,7 @@ public class IdGeneratorFactory {
     }
     
     public static void register(String strategy, IdGenerator generator) {
-        strategy = strategy.toLowerCase();
+        strategy = strategy.toLowerCase(Locale.ROOT);
         idGeneratorMap.put(strategy, generator);
         logger.debug( "Register IdGenerator strategy {} -> {}", strategy, generator.getClass().getName() );
     }
@@ -56,8 +57,8 @@ public class IdGeneratorFactory {
     }
     
     public String generate(String strategy){
-        if(idGeneratorMap.containsKey(strategy.toLowerCase())) {
-            return idGeneratorMap.get(strategy.toLowerCase()).generate();
+        if(idGeneratorMap.containsKey(strategy.toLowerCase(Locale.ROOT))) {
+            return idGeneratorMap.get(strategy.toLowerCase(Locale.ROOT)).generate();
         }
         return idGeneratorMap.get(GeneratorStrategy.RANDOM).generate();
     }
@@ -68,6 +69,6 @@ public class IdGeneratorFactory {
     
     public IdGeneratorFactory(String strategy) {
         super();
-        this.strategy = strategy.toLowerCase();
+        this.strategy = strategy.toLowerCase(Locale.ROOT);
     }
 }
