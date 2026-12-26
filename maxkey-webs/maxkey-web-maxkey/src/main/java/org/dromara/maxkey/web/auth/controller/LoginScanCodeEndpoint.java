@@ -14,7 +14,6 @@
  * limitations under the License.
  */
 
-
 package org.dromara.maxkey.web.auth.controller;
 
 import java.awt.image.BufferedImage;
@@ -28,14 +27,14 @@ import org.dromara.maxkey.authn.ScanCode;
 import org.dromara.maxkey.authn.jwt.AuthJwt;
 import org.dromara.maxkey.authn.jwt.AuthTokenService;
 import org.dromara.maxkey.authn.provider.AbstractAuthenticationProvider;
+import org.dromara.maxkey.authn.provider.scancode.ScanCodeService;
 import org.dromara.maxkey.authn.session.Session;
 import org.dromara.maxkey.authn.session.SessionManager;
 import org.dromara.maxkey.authn.web.AuthorizationUtils;
 import org.dromara.maxkey.crypto.Base64Utils;
 import org.dromara.maxkey.crypto.password.PasswordReciprocal;
-import org.dromara.maxkey.entity.*;
+import org.dromara.maxkey.entity.Message;
 import org.dromara.maxkey.exception.BusinessException;
-import org.dromara.maxkey.authn.provider.scancode.ScanCodeService;
 import org.dromara.maxkey.util.QRCodeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,7 +64,7 @@ public class LoginScanCodeEndpoint {
     AuthTokenService authTokenService;
 
     @Autowired
-    AbstractAuthenticationProvider authenticationProvider ;
+    AbstractAuthenticationProvider authenticationProvider;
 
     @Autowired
     ScanCodeService scanCodeService;
@@ -73,20 +72,20 @@ public class LoginScanCodeEndpoint {
     @Autowired
     SessionManager sessionManager;
 
-     @Operation(summary = "生成登录扫描二维码", description = "生成登录扫描二维码", method = "GET")
-     @GetMapping("/genScanCode")
-     public Message<HashMap<String,String>> genScanCode() {
-         logger.debug("/genScanCode.");
-         String ticket = scanCodeService.createTicket();
-         logger.debug("ticket: {}",ticket);
-         String encodeTicket = PasswordReciprocal.getInstance().encode(ticket);
-         BufferedImage bufferedImage  =  QRCodeUtils.write2BufferedImage(encodeTicket, "gif", 300, 300);
-         String rqCode = Base64Utils.encodeImage(bufferedImage);
-         HashMap<String,String> codeMap = new HashMap<>();
-         codeMap.put("rqCode", rqCode);
-         codeMap.put("ticket", encodeTicket);
-         return new Message<>(Message.SUCCESS, codeMap);
-     }
+    @Operation(summary = "生成登录扫描二维码", description = "生成登录扫描二维码", method = "GET")
+    @GetMapping("/genScanCode")
+    public Message<HashMap<String, String>> genScanCode() {
+        logger.debug("/genScanCode.");
+        String ticket = scanCodeService.createTicket();
+        logger.debug("ticket: {}", ticket);
+        String encodeTicket = PasswordReciprocal.getInstance().encode(ticket);
+        BufferedImage bufferedImage = QRCodeUtils.write2BufferedImage(encodeTicket, "gif", 300, 300);
+        String rqCode = Base64Utils.encodeImage(bufferedImage);
+        HashMap<String, String> codeMap = new HashMap<>();
+        codeMap.put("rqCode", rqCode);
+        codeMap.put("ticket", encodeTicket);
+        return new Message<>(Message.SUCCESS, codeMap);
+    }
 
     @Operation(summary = "web二维码登录", description = "web二维码登录", method = "POST")
     @PostMapping("/sign/qrcode")
@@ -95,11 +94,11 @@ public class LoginScanCodeEndpoint {
         loginCredential.setAuthType(scanCode.getAuthType());
         loginCredential.setUsername(scanCode.getCode());
 
-        if(authTokenService.validateJwtToken(scanCode.getState())){
+        if (authTokenService.validateJwtToken(scanCode.getState())) {
             try {
                 Authentication authentication = authenticationProvider.authenticate(loginCredential);
                 if (Objects.nonNull(authentication)) {
-                    //success
+                    // success
                     AuthJwt authJwt = authTokenService.genAuthJwt(authentication);
                     return new Message<>(authJwt);
                 } else {
@@ -120,12 +119,16 @@ public class LoginScanCodeEndpoint {
         String jwtToken = credentialDto.getJwtToken();
         String code = credentialDto.getCode();
         try {
-            //获取登录会话
+            // verify signature, issuer and expiration before the session id is used
+            if (!authTokenService.validateJwtToken(jwtToken)) {
+                return new Message<>(Message.FAIL, "登录会话失效，请重新登录");
+            }
+            // 获取登录会话
             Session session = AuthorizationUtils.getSession(sessionManager, jwtToken);
             if (Objects.isNull(session)) {
                 return new Message<>(Message.FAIL, "登录会话失效，请重新登录");
             }
-            //查询二维码是否过期
+            // 查询二维码是否过期
             String ticketString = PasswordReciprocal.getInstance().decoder(code);
             boolean codeResult = scanCodeService.validateTicket(ticketString, session);
             if (!codeResult) {
@@ -133,7 +136,7 @@ public class LoginScanCodeEndpoint {
             }
 
         } catch (ParseException e) {
-            logger.error("ParseException.",e);
+            logger.error("ParseException.", e);
             return new Message<>(Message.FAIL, "token格式错误");
         }
         return new Message<>(Message.SUCCESS, "成功");
