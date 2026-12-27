@@ -34,6 +34,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.DateUtil;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -331,6 +332,14 @@ public class UserInfoController {
     }
     
     
+    private String getDateValue(Row row, int columnIndex) {
+        Cell cell = row.getCell(columnIndex);
+        if (cell != null && cell.getCellType() == CellType.NUMERIC && DateUtil.isCellDateFormatted(cell)) {
+            return cell.getLocalDateTimeCellValue().toLocalDate().toString();
+        }
+        return ExcelUtils.getValue(cell);
+    }
+
     private String getPostalCodeValue(Row row, int columnIndex, DataFormatter formatter) {
         Cell cell = row.getCell(columnIndex);
         if (cell != null && cell.getCellType() == CellType.NUMERIC) {
@@ -390,9 +399,9 @@ public class UserInfoController {
         // 助理
         userInfo.setAssistant(ExcelUtils.getValue(row, 21));
         // 入职时间
-        userInfo.setEntryDate(ExcelUtils.getValue(row, 22));
+        userInfo.setEntryDate(getDateValue(row, 22));
         // 离职时间
-        userInfo.setQuitDate(ExcelUtils.getValue(row, 23));
+        userInfo.setQuitDate(getDateValue(row, 23));
         // 工作-国家
         userInfo.setWorkCountry(ExcelUtils.getValue(row, 24));
         // 工作-省
@@ -414,11 +423,11 @@ public class UserInfoController {
         // 证件号码
         userInfo.setIdCardNo(ExcelUtils.getValue(row, 33));
         // 出生日期
-        userInfo.setBirthDate(ExcelUtils.getValue(row, 34));
+        userInfo.setBirthDate(getDateValue(row, 34));
         // 婚姻状态 todo 现在数据字段类型是 tinyint
 //      userInfo.setMarried(ExcelUtils.getValue(row, 35));
         // 开始工作时间
-        userInfo.setStartWorkDate(ExcelUtils.getValue(row, 36));
+        userInfo.setStartWorkDate(getDateValue(row, 36));
         // 个人主页
         userInfo.setWebSite(ExcelUtils.getValue(row, 37));
         // 即时通讯

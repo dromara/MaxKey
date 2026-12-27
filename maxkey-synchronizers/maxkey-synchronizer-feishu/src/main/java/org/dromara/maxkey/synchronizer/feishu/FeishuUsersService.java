@@ -21,6 +21,8 @@ import static org.dromara.maxkey.synchronizer.utils.FieldUtil.hasField;
 import static org.dromara.maxkey.synchronizer.utils.FieldUtil.setFieldValue;
 
 import java.lang.reflect.InvocationTargetException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -131,7 +133,7 @@ public class FeishuUsersService extends AbstractSynchronizerService implements I
         HttpRequestAdapter request = new HttpRequestAdapter();
         StringBuilder url = new StringBuilder(String.format(USERS_URL, relatedOrg.getOriginId()));
         if (StringUtils.isNotBlank(pageToken)) {
-            url.append("&").append("page_token").append("=").append(pageToken);
+            url.append("&page_token=").append(URLEncoder.encode(pageToken, StandardCharsets.UTF_8));
         }
         request.addHeaderAuthorizationBearer(access_token);
         String responseBody = request.get(url.toString(), null);
