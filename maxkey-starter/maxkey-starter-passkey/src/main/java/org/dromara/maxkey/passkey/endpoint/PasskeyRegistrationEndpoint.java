@@ -1,12 +1,12 @@
 /*
  * Copyright [2025] [MaxKey of copyright http://www.maxkey.top]
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *     http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -16,20 +16,29 @@
 
 package org.dromara.maxkey.passkey.endpoint;
 
-import org.dromara.maxkey.passkey.manager.PasskeyManager;
-import org.dromara.maxkey.entity.passkey.UserPasskey;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.dromara.maxkey.authn.web.AuthorizationUtils;
 import org.dromara.maxkey.entity.Message;
+import org.dromara.maxkey.entity.idm.UserInfo;
+import org.dromara.maxkey.entity.passkey.UserPasskey;
+import org.dromara.maxkey.passkey.manager.PasskeyManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 /**
  * Passkey注册端点
@@ -39,10 +48,10 @@ import java.util.Map;
 @RequestMapping("/passkey/registration")
 public class PasskeyRegistrationEndpoint {
     private static final Logger _logger = LoggerFactory.getLogger(PasskeyRegistrationEndpoint.class);
-    
+
     @Autowired
     private PasskeyManager passkeyManager;
-    
+
     /**
      * 开始Passkey注册
      * @param request 请求参数
@@ -55,43 +64,28 @@ public class PasskeyRegistrationEndpoint {
             @RequestBody Map<String, Object> request,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
-        
         _logger.debug("Begin Passkey registration request received");
-        
         try {
-            // 获取请求参数
-            String userId = (String) request.get("userId");
-            String username = (String) request.get("username");
-            String displayName = (String) request.get("displayName");
-            
+            // the passkey always belongs to the signed-in user, never to a user named in the request
+            UserInfo currentUser = AuthorizationUtils.getUserInfo();
             // 参数验证
-            if (userId == null || userId.trim().isEmpty()) {
-                return ResponseEntity.badRequest()
-                    .body(new Message<>(Message.ERROR, "用户ID不能为空"));
+            if (currentUser == null) {
+                return ResponseEntity.badRequest().body(new Message<>(Message.ERROR, "用户未登录"));
             }
-            
-            if (username == null || username.trim().isEmpty()) {
-                return ResponseEntity.badRequest()
-                    .body(new Message<>(Message.ERROR, "用户名不能为空"));
-            }
-            
-            if (displayName == null || displayName.trim().isEmpty()) {
-                displayName = username; // 默认使用用户名作为显示名称
-            }
-            
             // 生成注册选项
-            Map<String, Object> options = passkeyManager.beginRegistration(userId, username, displayName);
-            
-            _logger.info("Passkey registration options generated for user: {}", userId);
+            Map<String, Object> options = passkeyManager.beginRegistration(
+                    currentUser.getId(), currentUser.getUsername(), currentUser.getDisplayName());
+
+            _logger.info("Passkey registration options generated for user: {}", currentUser.getId());
             return ResponseEntity.ok(new Message<>(Message.SUCCESS, "注册选项生成成功", options));
-            
+
         } catch (Exception e) {
             _logger.error("Error beginning Passkey registration", e);
             return ResponseEntity.internalServerError()
-                .body(new Message<>(Message.ERROR, "生成注册选项失败: " + e.getMessage()));
+                    .body(new Message<>(Message.ERROR, "生成注册选项失败: " + e.getMessage()));
         }
     }
-    
+
     /**
      * 完成Passkey注册
      * @param request 注册响应数据
@@ -104,23 +98,21 @@ public class PasskeyRegistrationEndpoint {
             @RequestBody Map<String, Object> request,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
-        
+
         _logger.debug("Finish Passkey registration request received");
-        
+
         try {
-            // 获取用户ID
-            String userId = (String) request.get("userId");
-            if (userId == null || userId.trim().isEmpty()) {
-                return ResponseEntity.badRequest()
-                    .body(new Message<>(Message.ERROR, "用户ID不能为空"));
+            UserInfo currentUser = AuthorizationUtils.getUserInfo();
+            // 参数验证
+            if (currentUser == null) {
+                return ResponseEntity.badRequest().body(new Message<>(Message.ERROR, "用户未登录"));
             }
-            
             // 验证注册响应
-            UserPasskey newPasskey = passkeyManager.finishRegistration(userId, request);
-            
+            UserPasskey newPasskey = passkeyManager.finishRegistration(currentUser.getId(), request);
+
             if (newPasskey != null) {
-                _logger.info("Passkey registration completed successfully for user: {}", userId);
-                
+                _logger.info("Passkey registration completed successfully for user: {}", currentUser.getId());
+
                 // 构建返回的Passkey信息
                 Map<String, Object> passkeyInfo = new HashMap<>();
                 passkeyInfo.put("id", newPasskey.getId());
@@ -131,21 +123,19 @@ public class PasskeyRegistrationEndpoint {
                 passkeyInfo.put("createdDate", newPasskey.getCreatedDate());
                 passkeyInfo.put("lastUsedDate", newPasskey.getLastUsedDate());
                 passkeyInfo.put("status", newPasskey.getStatus());
-                
+
                 return ResponseEntity.ok(new Message<>(Message.SUCCESS, "Passkey注册成功", passkeyInfo));
             } else {
-                _logger.warn("Passkey registration failed for user: {}", userId);
-                return ResponseEntity.badRequest()
-                    .body(new Message<>(Message.ERROR, "Passkey注册失败，请重试"));
+                _logger.warn("Passkey registration failed for user: {}", currentUser.getId());
+                return ResponseEntity.badRequest().body(new Message<>(Message.ERROR, "Passkey注册失败，请重试"));
             }
-            
+
         } catch (Exception e) {
             _logger.error("Error finishing Passkey registration", e);
-            return ResponseEntity.internalServerError()
-                .body(new Message<>(Message.ERROR, "注册验证失败: " + e.getMessage()));
+            return ResponseEntity.internalServerError().body(new Message<>(Message.ERROR, "注册验证失败: " + e.getMessage()));
         }
     }
-    
+
     /**
      * 获取用户的Passkey列表
      * @param userId 用户ID
@@ -155,35 +145,30 @@ public class PasskeyRegistrationEndpoint {
      */
     @GetMapping("/list/{userId}")
     public ResponseEntity<?> getUserPasskeys(
-            @PathVariable String userId,
-            HttpServletRequest httpRequest,
-            HttpServletResponse httpResponse) {
-        
-        _logger.debug("Get user Passkeys request for user: {}", userId);
-        
+            @PathVariable String userId, HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
+        UserInfo currentUser = AuthorizationUtils.getUserInfo();
+        if (currentUser == null) {
+            return ResponseEntity.badRequest().body(new Message<>(Message.ERROR, "用户未登录"));
+        }
         try {
-            if (userId == null || userId.trim().isEmpty()) {
-                return ResponseEntity.badRequest()
-                    .body(new Message<>(Message.ERROR, "用户ID不能为空"));
-            }
-            
-            List<UserPasskey> passkeys = passkeyManager.getUserPasskeys(userId);
-            
+            _logger.debug("Get user Passkeys request for user: {}", currentUser.getId());
+            List<UserPasskey> passkeys = passkeyManager.getUserPasskeys(currentUser.getId());
+
             // 移除敏感信息
             passkeys.forEach(passkey -> {
                 passkey.setPublicKey(null); // 不返回公钥信息
             });
-            
-            _logger.debug("Retrieved {} Passkeys for user: {}", passkeys.size(), userId);
+
+            _logger.debug("Retrieved {} Passkeys for user: {}", passkeys.size(), currentUser.getId());
             return ResponseEntity.ok(new Message<>(Message.SUCCESS, "获取成功", passkeys));
-            
+
         } catch (Exception e) {
-            _logger.error("Error getting user Passkeys for user: {}", userId, e);
+            _logger.error("Error getting user Passkeys for user: {}", currentUser.getId(), e);
             return ResponseEntity.internalServerError()
-                .body(new Message<>(Message.ERROR, "获取Passkey列表失败: " + e.getMessage()));
+                    .body(new Message<>(Message.ERROR, "获取Passkey列表失败: " + e.getMessage()));
         }
     }
-    
+
     /**
      * 删除用户的Passkey
      * @param userId 用户ID
@@ -198,38 +183,30 @@ public class PasskeyRegistrationEndpoint {
             @PathVariable String credentialId,
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
-        
-        _logger.debug("Delete Passkey request for user: {}, credentialId: {}", userId, credentialId);
-        
+        UserInfo currentUser = AuthorizationUtils.getUserInfo();
+        if (currentUser == null) {
+            return ResponseEntity.badRequest().body(new Message<>(Message.ERROR, "用户未登录"));
+        }
         try {
-            if (userId == null || userId.trim().isEmpty()) {
-                return ResponseEntity.badRequest()
-                    .body(new Message<>(Message.ERROR, "用户ID不能为空"));
-            }
-            
+            _logger.debug("Delete Passkey request for user: {}, credentialId: {}", currentUser.getId(), credentialId);
             if (credentialId == null || credentialId.trim().isEmpty()) {
-                return ResponseEntity.badRequest()
-                    .body(new Message<>(Message.ERROR, "凭据ID不能为空"));
+                return ResponseEntity.badRequest().body(new Message<>(Message.ERROR, "凭据ID不能为空"));
             }
-            
-            boolean success = passkeyManager.deleteUserPasskey(userId, credentialId);
-            
+            boolean success = passkeyManager.deleteUserPasskey(currentUser.getId(), credentialId);
             if (success) {
-                _logger.info("Passkey deleted successfully for user: {}", userId);
+                _logger.info("Passkey deleted successfully for user: {}", currentUser.getId());
                 return ResponseEntity.ok(new Message<>(Message.SUCCESS, "Passkey删除成功"));
             } else {
-                _logger.warn("Failed to delete Passkey for user: {}", userId);
-                return ResponseEntity.badRequest()
-                    .body(new Message<>(Message.ERROR, "Passkey删除失败"));
+                _logger.warn("Failed to delete Passkey for user: {}", currentUser.getId());
+                return ResponseEntity.badRequest().body(new Message<>(Message.ERROR, "Passkey删除失败"));
             }
-            
         } catch (Exception e) {
-            _logger.error("Error deleting Passkey for user: {}", userId, e);
+            _logger.error("Error deleting Passkey for user: {}", currentUser.getId(), e);
             return ResponseEntity.internalServerError()
-                .body(new Message<>(Message.ERROR, "删除Passkey失败: " + e.getMessage()));
+                    .body(new Message<>(Message.ERROR, "删除Passkey失败: " + e.getMessage()));
         }
     }
-    
+
     /**
      * 获取Passkey统计信息
      * @param userId 用户ID
@@ -239,30 +216,27 @@ public class PasskeyRegistrationEndpoint {
      */
     @GetMapping("/stats/{userId}")
     public ResponseEntity<?> getPasskeyStats(
-            @PathVariable String userId,
-            HttpServletRequest httpRequest,
-            HttpServletResponse httpResponse) {
-        
+            @PathVariable String userId, HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
+
         _logger.debug("Get Passkey stats request for user: {}", userId);
-        
+
         try {
             if (userId == null || userId.trim().isEmpty()) {
-                return ResponseEntity.badRequest()
-                    .body(new Message<>(Message.ERROR, "用户ID不能为空"));
+                return ResponseEntity.badRequest().body(new Message<>(Message.ERROR, "用户ID不能为空"));
             }
-            
+
             Map<String, Object> stats = passkeyManager.getPasskeyStats(userId);
-            
+
             _logger.debug("Retrieved Passkey stats for user: {}", userId);
             return ResponseEntity.ok(new Message<>(Message.SUCCESS, "获取成功", stats));
-            
+
         } catch (Exception e) {
             _logger.error("Error getting Passkey stats for user: {}", userId, e);
             return ResponseEntity.internalServerError()
-                .body(new Message<>(Message.ERROR, "获取统计信息失败: " + e.getMessage()));
+                    .body(new Message<>(Message.ERROR, "获取统计信息失败: " + e.getMessage()));
         }
     }
-    
+
     /**
      * 检查用户是否支持Passkey
      * @param userId 用户ID
@@ -272,30 +246,27 @@ public class PasskeyRegistrationEndpoint {
      */
     @GetMapping("/support/{userId}")
     public ResponseEntity<?> checkPasskeySupport(
-            @PathVariable String userId,
-            HttpServletRequest httpRequest,
-            HttpServletResponse httpResponse) {
-        
+            @PathVariable String userId, HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
+
         _logger.debug("Check Passkey support request for user: {}", userId);
-        
+
         try {
             if (userId == null || userId.trim().isEmpty()) {
-                return ResponseEntity.badRequest()
-                    .body(new Message<>(Message.ERROR, "用户ID不能为空"));
+                return ResponseEntity.badRequest().body(new Message<>(Message.ERROR, "用户ID不能为空"));
             }
-            
+
             boolean supported = passkeyManager.isPasskeySupported(userId);
-            
+
             Map<String, Object> result = new java.util.HashMap<>();
             result.put("supported", supported);
-            
+
             _logger.debug("Passkey support check for user: {}, result: {}", userId, supported);
             return ResponseEntity.ok(new Message<>(Message.SUCCESS, "检查完成", result));
-            
+
         } catch (Exception e) {
             _logger.error("Error checking Passkey support for user: {}", userId, e);
             return ResponseEntity.internalServerError()
-                .body(new Message<>(Message.ERROR, "检查支持状态失败: " + e.getMessage()));
+                    .body(new Message<>(Message.ERROR, "检查支持状态失败: " + e.getMessage()));
         }
     }
 }
