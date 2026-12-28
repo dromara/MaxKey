@@ -73,7 +73,9 @@ class UserInfoControllerImportTest {
         byte[] content;
         try (Workbook workbook = "xls".equals(extension) ? new HSSFWorkbook() : new XSSFWorkbook();
                 ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-            populateUser(workbook.createSheet().createRow(3), "import-user", "Shanghai", "100 Century Avenue");
+            var sheet = workbook.createSheet();
+            sheet.createRow(3).createCell(0).setCellStyle(workbook.createCellStyle());
+            populateUser(sheet.createRow(4), "import-user", "Shanghai", "100 Century Avenue");
             workbook.write(output);
             content = output.toByteArray();
         }

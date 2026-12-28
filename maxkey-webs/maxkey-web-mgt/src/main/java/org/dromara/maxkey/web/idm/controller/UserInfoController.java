@@ -285,7 +285,7 @@ public class UserInfoController {
                     int rowSize = sheet.getLastRowNum() + 1;
                     for (int j = 1; j < rowSize; j++) {//遍历行
                         Row row = sheet.getRow(j);
-                        if (row == null || j <3 ) {//略过空行和前3行
+                        if (j < 3 || ExcelUtils.isBlankRow(row)) {
                             continue;
                         } else {//其他行是数据行
                             UserInfo userInfo = buildUserFromSheetRow(row,currentUser);
