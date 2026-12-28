@@ -165,35 +165,37 @@ public class ForgotPasswordContorller {
             @RequestParam String otpCaptcha,
             @RequestParam String state) {
         logger.debug("forgotPassword  /forgotpassword/setpassword.");
-        if (StringUtils.isNotBlank(changePassword.getPassword())
+        if (authTokenService.validateJwtToken(state)
+                && StringUtils.isNotBlank(changePassword.getPassword())
                 && changePassword.getPassword().equals(changePassword.getConfirmPassword())) {
             UserInfo loadedUserInfo = userInfoService.get(changePassword.getUserId());
-            if (loadedUserInfo != null) {
-                AbstractOtpAuthn smsOtpAuthn = smsOtpAuthnService.getByInstId(loadedUserInfo.getInstId());
-                AbstractOtpAuthn mailOtpAuthn = mailOtpAuthnService.getMailOtpAuthn(loadedUserInfo.getInstId());
-                if (("email".equalsIgnoreCase(forgotType)
-                                && mailOtpAuthn != null
-                                && mailOtpAuthn.validate(loadedUserInfo, otpCaptcha))
-                        || ("mobile".equalsIgnoreCase(forgotType)
-                                && smsOtpAuthn != null
-                                && smsOtpAuthn.validate(loadedUserInfo, otpCaptcha))) {
-
-                    if (userInfoService.changePassword(changePassword, true)) {
-                        historySystemLogsService.insert(
-                                ConstsEntryType.USERINFO,
-                                changePassword,
-                                ConstsAct.FORGOT_PASSWORD,
-                                ConstsActResult.SUCCESS,
-                                loadedUserInfo);
-                        return new Message<>(Message.SUCCESS);
-                    } else {
-                        return new Message<>(Message.FAIL);
-                    }
+            if (loadedUserInfo != null && validate(loadedUserInfo, forgotType, otpCaptcha)) {
+                changePassword.setUsername(loadedUserInfo.getUsername());
+                changePassword.setInstId(loadedUserInfo.getInstId());
+                if (userInfoService.changePassword(changePassword, true)) {
+                    historySystemLogsService.insert(
+                            ConstsEntryType.USERINFO,
+                            changePassword,
+                            ConstsAct.FORGOT_PASSWORD,
+                            ConstsActResult.SUCCESS,
+                            loadedUserInfo);
+                    return new Message<>(Message.SUCCESS);
                 } else {
                     return new Message<>(Message.FAIL);
                 }
             }
         }
         return new Message<>(Message.FAIL);
+    }
+
+    private boolean validate(UserInfo user, String forgotType, String otpCaptcha) {
+        if ("email".equalsIgnoreCase(forgotType)) {
+            AbstractOtpAuthn mailOtpAuthn = mailOtpAuthnService.getMailOtpAuthn(user.getInstId());
+            return mailOtpAuthn != null && mailOtpAuthn.validate(user, otpCaptcha);
+        } else if ("mobile".equalsIgnoreCase(forgotType)) {
+            AbstractOtpAuthn smsOtpAuthn = smsOtpAuthnService.getByInstId(user.getInstId());
+            return smsOtpAuthn != null && smsOtpAuthn.validate(user, otpCaptcha);
+        }
+        return false;
     }
 }
