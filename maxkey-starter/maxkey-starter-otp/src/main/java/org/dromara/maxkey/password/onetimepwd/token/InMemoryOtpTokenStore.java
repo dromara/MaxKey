@@ -33,7 +33,7 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 public class InMemoryOtpTokenStore extends AbstractOtpTokenStore {
     private static final Logger logger = LoggerFactory.getLogger(InMemoryOtpTokenStore.class);
 
-    protected static final int MAX_ATTEMPTS = 3;
+    protected static final int MAX_ATTEMPTS = 6;
 
     protected static final String DATETIME_PATTERN = "yyyy-MM-dd HH:mm:ss";
 
