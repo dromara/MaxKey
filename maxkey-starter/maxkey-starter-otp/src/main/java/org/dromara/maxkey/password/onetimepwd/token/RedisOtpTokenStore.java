@@ -28,14 +28,16 @@ public class RedisOtpTokenStore extends AbstractOtpTokenStore {
 
     protected int validitySeconds = ConstsTimeInterval.ONE_MINUTE * 5;
 
+    protected static final int MAX_ATTEMPTS = 3;
+
+    public static final String PREFIX = "mxk:otp:";
+
     RedisConnectionFactory connectionFactory;
 
     public RedisOtpTokenStore(RedisConnectionFactory connectionFactory) {
         super();
         this.connectionFactory = connectionFactory;
     }
-
-    public static final String PREFIX = "mxk:otp:";
 
     @Override
     public void store(UserInfo userInfo, String token, String receiver, String type) {
@@ -48,20 +50,33 @@ public class RedisOtpTokenStore extends AbstractOtpTokenStore {
         otp.setReceiver(receiver);
         otp.setCreateTime(currentDateTime.toString("yyyy-MM-dd HH:mm:ss"));
         RedisConnection conn = connectionFactory.getConnection();
-        conn.setexObject(otpKey(userInfo, type), validitySeconds, otp);
+        conn.setexObject(otpTokenKey(userInfo, type), validitySeconds, otp);
+        conn.incr(otpTokenKeyAttempts(userInfo, type), validitySeconds);
         conn.close();
     }
 
     @Override
     public boolean validate(UserInfo userInfo, String token, String type, int interval) {
         RedisConnection conn = connectionFactory.getConnection();
-        OneTimePassword otp = (OneTimePassword) conn.getObject(otpKey(userInfo, type));
-        conn.delete(otpKey(userInfo, type));
+        OneTimePassword otp = (OneTimePassword) conn.getObject(otpTokenKey(userInfo, type));
+        if (otp == null) {
+            conn.close();
+            return false;
+        }
+        boolean match = Strings.CS.equals(token, otp.getToken());
+        Long attempts = conn.incr(otpTokenKeyAttempts(userInfo, type), validitySeconds);
+        if (match || attempts >= MAX_ATTEMPTS) {
+            conn.delete(otpTokenKey(userInfo, type));
+        }
         conn.close();
-        return (otp != null) && (Strings.CS.equals(token, otp.getToken()));
+        return match;
     }
 
-    String otpKey(UserInfo userInfo, String type) {
+    String otpTokenKey(UserInfo userInfo, String type) {
         return PREFIX + userInfo.getUsername() + ":" + type.toLowerCase();
+    }
+
+    String otpTokenKeyAttempts(UserInfo userInfo, String type) {
+        return otpTokenKey(userInfo, type) + ":attempts";
     }
 }

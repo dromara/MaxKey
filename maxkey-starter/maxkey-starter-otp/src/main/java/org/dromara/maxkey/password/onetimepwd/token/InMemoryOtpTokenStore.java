@@ -33,38 +33,65 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 public class InMemoryOtpTokenStore extends AbstractOtpTokenStore {
     private static final Logger logger = LoggerFactory.getLogger(InMemoryOtpTokenStore.class);
 
+    protected static final int MAX_ATTEMPTS = 3;
+
+    protected static final String DATETIME_PATTERN = "yyyy-MM-dd HH:mm:ss";
+
     protected static final Cache<String, OneTimePassword> optTokenStore =
+            Caffeine.newBuilder().expireAfterWrite(5, TimeUnit.MINUTES).build();
+
+    protected static final Cache<String, Integer> otpTokenAttempts =
             Caffeine.newBuilder().expireAfterWrite(5, TimeUnit.MINUTES).build();
 
     @Override
     public void store(UserInfo userInfo, String token, String receiver, String type) {
         DateTime currentDateTime = new DateTime();
         OneTimePassword otp = new OneTimePassword();
-        otp.setId(userInfo.getUsername() + "_" + type);
+        otp.setId(otpTokenKey(userInfo, type));
         otp.setType(type);
         otp.setUsername(userInfo.getUsername());
         otp.setToken(token);
         otp.setReceiver(receiver);
-        otp.setCreateTime(currentDateTime.toString("yyyy-MM-dd HH:mm:ss"));
-        optTokenStore.put(otp.getId(), otp);
+        otp.setCreateTime(currentDateTime.toString(DATETIME_PATTERN));
+        synchronized (optTokenStore) {
+            optTokenStore.put(otp.getId(), otp);
+            otpTokenAttempts.put(otp.getId(), 0);
+        }
     }
 
     @Override
     public boolean validate(UserInfo userInfo, String token, String type, int interval) {
-        OneTimePassword otp = optTokenStore.getIfPresent(userInfo.getUsername() + "_" + type);
-        if (otp != null) {
+        OneTimePassword otp = null;
+        synchronized (optTokenStore) {
+            otp = optTokenStore.getIfPresent(otpTokenKey(userInfo, type));
+            if (otp == null) {
+                return false;
+            }
+            // 计算验证码是否匹配
+            boolean match = false;
             DateTime currentdateTime = new DateTime();
-            DateTime oneCreateTime =
-                    DateTime.parse(otp.getCreateTime(), DateTimeFormat.forPattern("yyyy-MM-dd HH:mm:ss"));
+            DateTime oneCreateTime = DateTime.parse(otp.getCreateTime(), DateTimeFormat.forPattern(DATETIME_PATTERN));
             Duration duration = new Duration(oneCreateTime, currentdateTime);
             int intDuration = Integer.parseInt(duration.getStandardSeconds() + "");
             logger.debug("validate duration {}", intDuration);
             logger.debug("validate result {}", (intDuration <= interval));
             if (Strings.CS.equals(token, otp.getToken()) && intDuration <= interval) {
-                return true;
+                match = true;
             }
+            // 计算尝试次数
+            Integer usedCount = otpTokenAttempts.getIfPresent(otpTokenKey(userInfo, type));
+            int triedCount = usedCount == null ? MAX_ATTEMPTS : usedCount + 1;
+            otpTokenAttempts.put(otpTokenKey(userInfo, type), triedCount);
+            // 如果匹配或者大于尝试次数，需要清除验证码
+            if (match || triedCount >= MAX_ATTEMPTS) {
+                optTokenStore.invalidate(otpTokenKey(userInfo, type));
+            }
+            return match;
         }
-        return false;
+    }
+
+    private String otpTokenKey(UserInfo userInfo, String type) {
+        return userInfo.getUsername() + "_" + type;
     }
 
     public InMemoryOtpTokenStore() {}
