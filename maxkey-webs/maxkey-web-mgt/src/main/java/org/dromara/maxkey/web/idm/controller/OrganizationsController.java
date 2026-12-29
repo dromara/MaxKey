@@ -163,6 +163,8 @@ public class OrganizationsController {
         if (orgList != null) {
             TreeAttributes treeAttributes = new TreeAttributes();
             int nodeCount = 0;
+            TreeNode institutionParentRoot = null;
+            int institutionParentCount = 0;
             for (Organizations org : orgList) {
                 TreeNode treeNode = new TreeNode(org.getId(),org.getOrgName());
                 treeNode.setCode(org.getOrgCode());
@@ -185,7 +187,15 @@ public class OrganizationsController {
                     treeNode.setExpanded(true);
                     treeNode.setLeaf(false);
                     treeAttributes.setRootNode(treeNode);
+                } else if (org.getParentId().equalsIgnoreCase(currentUser.getInstId())) {
+                    institutionParentRoot = treeNode;
+                    institutionParentCount++;
                 }
+            }
+            if (treeAttributes.getRootNode() == null && institutionParentCount == 1) {
+                institutionParentRoot.setExpanded(true);
+                institutionParentRoot.setLeaf(false);
+                treeAttributes.setRootNode(institutionParentRoot);
             }
             treeAttributes.setNodeCount(nodeCount);
              return new Message<TreeAttributes>(Message.SUCCESS,treeAttributes);
