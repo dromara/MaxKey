@@ -28,7 +28,9 @@ public class RedisOtpTokenStore extends AbstractOtpTokenStore {
 
     protected int validitySeconds = ConstsTimeInterval.ONE_MINUTE * 5;
 
-    protected static final int MAX_ATTEMPTS = 3;
+    protected int validityAttemptsSeconds = ConstsTimeInterval.ONE_MINUTE * 30;
+
+    protected static final int MAX_ATTEMPTS = 6;
 
     public static final String PREFIX = "mxk:otp:";
 
@@ -51,7 +53,7 @@ public class RedisOtpTokenStore extends AbstractOtpTokenStore {
         otp.setCreateTime(currentDateTime.toString("yyyy-MM-dd HH:mm:ss"));
         RedisConnection conn = connectionFactory.getConnection();
         conn.setexObject(otpTokenKey(userInfo, type), validitySeconds, otp);
-        conn.incr(otpTokenKeyAttempts(userInfo, type), validitySeconds);
+        conn.incr(otpTokenKeyAttempts(userInfo, type), validityAttemptsSeconds);
         conn.close();
     }
 
@@ -61,9 +63,12 @@ public class RedisOtpTokenStore extends AbstractOtpTokenStore {
         OneTimePassword otp = (OneTimePassword) conn.getObject(otpTokenKey(userInfo, type));
         boolean match = false;
         if (otp != null) {
-            match = Strings.CS.equals(token, otp.getToken());
-            Long attempts = conn.incr(otpTokenKeyAttempts(userInfo, type), validitySeconds);
-            if (match || attempts > MAX_ATTEMPTS) {
+            // 如果大于尝试次数，需要清除验证码
+            Long attempts = conn.incr(otpTokenKeyAttempts(userInfo, type), validityAttemptsSeconds);
+            if (attempts > MAX_ATTEMPTS) {
+                conn.delete(otpTokenKey(userInfo, type));
+            } else if (Strings.CS.equals(token, otp.getToken())) {
+                match = true;
                 conn.delete(otpTokenKey(userInfo, type));
             }
         }

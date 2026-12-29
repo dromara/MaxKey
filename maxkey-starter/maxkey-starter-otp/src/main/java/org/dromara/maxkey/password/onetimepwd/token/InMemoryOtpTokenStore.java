@@ -40,8 +40,11 @@ public class InMemoryOtpTokenStore extends AbstractOtpTokenStore {
     protected static final Cache<String, OneTimePassword> optTokenStore =
             Caffeine.newBuilder().expireAfterWrite(5, TimeUnit.MINUTES).build();
 
+    /**
+     * 30分钟
+     */
     protected static final Cache<String, Integer> otpTokenAttempts =
-            Caffeine.newBuilder().expireAfterWrite(5, TimeUnit.MINUTES).build();
+            Caffeine.newBuilder().expireAfterWrite(30, TimeUnit.MINUTES).build();
 
     @Override
     public void store(UserInfo userInfo, String token, String receiver, String type) {
@@ -55,7 +58,9 @@ public class InMemoryOtpTokenStore extends AbstractOtpTokenStore {
         otp.setCreateTime(currentDateTime.toString(DATETIME_PATTERN));
         synchronized (optTokenStore) {
             optTokenStore.put(otp.getId(), otp);
-            otpTokenAttempts.put(otp.getId(), 0);
+            // 获取尝试次数
+            Integer attempts = otpTokenAttempts.getIfPresent(otp.getId());
+            otpTokenAttempts.put(otp.getId(), (attempts == null ? 0 : attempts));
         }
     }
 
@@ -67,8 +72,16 @@ public class InMemoryOtpTokenStore extends AbstractOtpTokenStore {
             if (otp == null) {
                 return false;
             }
+            // 计算尝试次数
+            Integer usedCount = otpTokenAttempts.getIfPresent(otpTokenKey(userInfo, type));
+            int triedCount = usedCount == null ? MAX_ATTEMPTS : usedCount + 1;
+            otpTokenAttempts.put(otpTokenKey(userInfo, type), triedCount);
+            // 如果大于尝试次数，需要清除验证码
+            if (triedCount >= MAX_ATTEMPTS) {
+                optTokenStore.invalidate(otpTokenKey(userInfo, type));
+                return false;
+            }
             // 计算验证码是否匹配
-            boolean match = false;
             DateTime currentdateTime = new DateTime();
             DateTime oneCreateTime = DateTime.parse(otp.getCreateTime(), DateTimeFormat.forPattern(DATETIME_PATTERN));
             Duration duration = new Duration(oneCreateTime, currentdateTime);
@@ -76,17 +89,10 @@ public class InMemoryOtpTokenStore extends AbstractOtpTokenStore {
             logger.debug("validate duration {}", intDuration);
             logger.debug("validate result {}", (intDuration <= interval));
             if (Strings.CS.equals(token, otp.getToken()) && intDuration <= interval) {
-                match = true;
-            }
-            // 计算尝试次数
-            Integer usedCount = otpTokenAttempts.getIfPresent(otpTokenKey(userInfo, type));
-            int triedCount = usedCount == null ? MAX_ATTEMPTS : usedCount + 1;
-            otpTokenAttempts.put(otpTokenKey(userInfo, type), triedCount);
-            // 如果匹配或者大于尝试次数，需要清除验证码
-            if (match || triedCount >= MAX_ATTEMPTS) {
                 optTokenStore.invalidate(otpTokenKey(userInfo, type));
+                return true;
             }
-            return match;
+            return false;
         }
     }
 
