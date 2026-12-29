@@ -50,7 +50,7 @@ public final class StandardLdapServer implements IAuthenticationServer {
      */
     @Override
     public boolean authenticate(String username, String password) {
-        _logger.info(" filter : {}", filters);
+        _logger.info(" filter : {} , {}", filters, username);
         String dn = "";
         SearchControls constraints = new SearchControls();
         constraints.setSearchScope(ldapUtils.getSearchScope());

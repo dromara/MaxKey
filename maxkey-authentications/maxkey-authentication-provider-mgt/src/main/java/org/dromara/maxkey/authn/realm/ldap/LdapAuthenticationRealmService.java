@@ -1,12 +1,12 @@
 /*
  * Copyright [2022] [MaxKey of copyright http://www.maxkey.top]
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *     http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -31,53 +31,48 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
 public class LdapAuthenticationRealmService {
-    protected static final Cache<String, LdapAuthenticationRealm> ldapRealmStore = 
-            Caffeine.newBuilder()
-                .expireAfterWrite(60, TimeUnit.MINUTES)
-                .build();
-    
+    protected static final Cache<String, LdapAuthenticationRealm> ldapRealmStore =
+            Caffeine.newBuilder().expireAfterWrite(60, TimeUnit.MINUTES).build();
+
     CnfLdapContextService ldapContextService;
-    
-    
+
     public LdapAuthenticationRealmService(CnfLdapContextService ldapContextService) {
         this.ldapContextService = ldapContextService;
     }
 
     public LdapAuthenticationRealm getByInstId(String instId) {
         LdapAuthenticationRealm authenticationRealm = ldapRealmStore.getIfPresent(instId);
-        if(authenticationRealm == null) {
-            List<CnfLdapContext> ldapContexts = 
-                    ldapContextService.find("where instid = ? and status = 1 ", new Object[]{instId}, new int[]{Types.VARCHAR});
+        if (authenticationRealm == null) {
+            List<CnfLdapContext> ldapContexts = ldapContextService.find(
+                    "where instid = ? and status = 1 ", new Object[] {instId}, new int[] {Types.VARCHAR});
             authenticationRealm = new LdapAuthenticationRealm(false);
-            if(ldapContexts != null && ldapContexts.size()>0) {
+            if (ldapContexts != null && ldapContexts.size() > 0) {
                 authenticationRealm.setLdapSupport(true);
                 List<IAuthenticationServer> ldapAuthenticationServers = new ArrayList<IAuthenticationServer>();
-                for(CnfLdapContext ldapContext : ldapContexts) { 
-                    if("ActiveDirectory".equalsIgnoreCase(ldapContext.getProduct())) {
+                for (CnfLdapContext ldapContext : ldapContexts) {
+                    if ("ActiveDirectory".equalsIgnoreCase(ldapContext.getProduct())) {
                         ActiveDirectoryServer ldapServer = new ActiveDirectoryServer();
-                        ActiveDirectoryUtils  ldapUtils  = new ActiveDirectoryUtils(
-                                                        ldapContext.getProviderUrl(),
-                                                        ldapContext.getPrincipal(),
-                                                        PasswordReciprocal.getInstance().decoder(
-                                                                ldapContext.getCredentials()),
-                                                        ldapContext.getMsadDomain());
+                        ActiveDirectoryUtils ldapUtils = new ActiveDirectoryUtils(
+                                ldapContext.getProviderUrl(),
+                                ldapContext.getPrincipal(),
+                                PasswordReciprocal.getInstance().decoder(ldapContext.getCredentials()),
+                                ldapContext.getMsadDomain());
                         ldapServer.setActiveDirectoryUtils(ldapUtils);
-                        if("YES".equalsIgnoreCase(ldapContext.getAccountMapping())) {
+                        if ("YES".equalsIgnoreCase(ldapContext.getAccountMapping())) {
                             ldapServer.setMapping(true);
                         }
                         ldapAuthenticationServers.add(ldapServer);
-                        
-                    }else {
-                        StandardLdapServer standardLdapServer=new StandardLdapServer();
+
+                    } else {
+                        StandardLdapServer standardLdapServer = new StandardLdapServer();
                         LdapUtils ldapUtils = new LdapUtils(
-                                                    ldapContext.getProviderUrl(),
-                                                    ldapContext.getPrincipal(),
-                                                    PasswordReciprocal.getInstance().decoder(
-                                                            ldapContext.getCredentials()),
-                                                    ldapContext.getBasedn());
+                                ldapContext.getProviderUrl(),
+                                ldapContext.getPrincipal(),
+                                PasswordReciprocal.getInstance().decoder(ldapContext.getCredentials()),
+                                ldapContext.getBasedn());
                         standardLdapServer.setLdapUtils(ldapUtils);
-                        standardLdapServer.setFilterAttribute(ldapContext.getFilters());
-                        if("YES".equalsIgnoreCase(ldapContext.getAccountMapping())) {
+                        standardLdapServer.setFilters(ldapContext.getFilters());
+                        if ("YES".equalsIgnoreCase(ldapContext.getAccountMapping())) {
                             standardLdapServer.setMapping(true);
                         }
                         ldapAuthenticationServers.add(standardLdapServer);
@@ -88,6 +83,5 @@ public class LdapAuthenticationRealmService {
             ldapRealmStore.put(instId, authenticationRealm);
         }
         return authenticationRealm;
-        
     }
 }
