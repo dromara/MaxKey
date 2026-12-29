@@ -59,14 +59,13 @@ public class RedisOtpTokenStore extends AbstractOtpTokenStore {
     public boolean validate(UserInfo userInfo, String token, String type, int interval) {
         RedisConnection conn = connectionFactory.getConnection();
         OneTimePassword otp = (OneTimePassword) conn.getObject(otpTokenKey(userInfo, type));
-        if (otp == null) {
-            conn.close();
-            return false;
-        }
-        boolean match = Strings.CS.equals(token, otp.getToken());
-        Long attempts = conn.incr(otpTokenKeyAttempts(userInfo, type), validitySeconds);
-        if (match || attempts >= MAX_ATTEMPTS) {
-            conn.delete(otpTokenKey(userInfo, type));
+        boolean match = false;
+        if (otp != null) {
+            match = Strings.CS.equals(token, otp.getToken());
+            Long attempts = conn.incr(otpTokenKeyAttempts(userInfo, type), validitySeconds);
+            if (match || attempts > MAX_ATTEMPTS) {
+                conn.delete(otpTokenKey(userInfo, type));
+            }
         }
         conn.close();
         return match;
