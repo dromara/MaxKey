@@ -26,6 +26,19 @@ import org.apache.poi.ss.usermodel.Row;
 
 public class ExcelUtils {
 
+    public static boolean isBlankRow(Row row) {
+        if (row == null) {
+            return true;
+        }
+        for (Cell cell : row) {
+            CellType type = cell.getCellType();
+            if (type != CellType.BLANK && (type != CellType.STRING || !cell.getStringCellValue().isBlank())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /**
      * 根据数据格式返回数据
      *

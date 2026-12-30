@@ -62,8 +62,9 @@ class OrganizationsControllerImportTest {
         try (Workbook book = "xls".equals(extension) ? new HSSFWorkbook() : new XSSFWorkbook();
                 ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             var sheet = book.createSheet();
+            sheet.createRow(3).createCell(2).setCellStyle(book.createCellStyle());
             for (int index = 0; index < 3; index++) {
-                Row row = sheet.createRow(index + 3);
+                Row row = sheet.createRow(index + 4);
                 row.createCell(2).setCellValue("org-" + index);
                 row.createCell(3).setCellValue("Office " + index);
                 row.createCell(16).setCellValue("Region");
