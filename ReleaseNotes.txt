@@ -43,10 +43,11 @@
     *(MAXKEY-261241) 登录会话二次认证漏洞修复
     *(MAXKEY-261242) UniqueTextCreator SecureRandom
     *(MAXKEY-261243) AuthorizationUtils.getSession() parses JWT `jti` without verifying
-    *(MAXKEY-261244) LDAP验证参数调整
+    *(MAXKEY-261244) LDAP验证参数调整，删除mgt的LDAP的登录验证
     *(MAXKEY-261245) Passkey 权限控制修复
     *(MAXKEY-261246) ForgotPassword防暴力攻击,增加MAX_ATTEMPTS
-    *(MAXKEY-261247) 依赖项引用、更新和升级
+    *(MAXKEY-261247) validateCaptcha remove after attempt
+    *(MAXKEY-261248) 依赖项引用、更新和升级
             springVersion                   7.1.0
             springBootVersion               4.2.0
             springDataVersion               4.2.0
