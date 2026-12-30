@@ -21,6 +21,7 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.poi.ss.usermodel.Cell;
@@ -108,7 +109,8 @@ public class OrganizationsServiceImpl  extends JpaServiceImpl<OrganizationsMappe
             for (Organizations originOrg : originOrgList) {
                 Organizations reorgOrg = reorgOrgMap.get(originOrg.getId());
                 _logger.trace("reorged Organization {}", reorgOrg);
-                if (originOrg.getNamePath() == null || !originOrg.getNamePath().equals(reorgOrg.getNamePath())) {
+                if (!Objects.equals(originOrg.getCodePath(), reorgOrg.getCodePath())
+                        || !Objects.equals(originOrg.getNamePath(), reorgOrg.getNamePath())) {
                     _logger.debug("update reorgCount {} , Organization {}", ++reorgCount, reorgOrg);
                     getMapper().updateNamePath(reorgOrg);
                 }
