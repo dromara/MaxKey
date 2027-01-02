@@ -19,6 +19,7 @@ package org.dromara.maxkey.web.apps.controller;
 
 
 import java.util.List;
+import java.util.Locale;
 
 import org.apache.commons.collections4.CollectionUtils;
 import org.dromara.maxkey.authn.annotation.CurrentUser;
@@ -137,7 +138,7 @@ public class ApplicationsController extends BaseAppContorller {
     @GetMapping({ "/generate/secret/{type}" })
     public Message<String> generateSecret(@PathVariable String type,@RequestParam(required=false) String id) throws JOSEException {
         String secret="";
-        type=type.toLowerCase();
+        type=type.toLowerCase(Locale.ROOT);
         if("des".equals(type)){
             secret=StringGenerator.generateKey(ReciprocalUtils.Algorithm.DES);
         }else if("desede".equals(type)){
